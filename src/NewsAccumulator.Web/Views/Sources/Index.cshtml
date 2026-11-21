@@ -38,13 +38,13 @@
             <p class="small"><a asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Owner.Key">@Display.Plural(o.StoryCount, "story") →</a></p>
 
             <table class="feeds">
-                <thead><tr><th>Outlet</th><th>Region</th><th class="num">Articles</th><th>Feed</th></tr></thead>
+                <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>
                 <tbody>
                 @foreach (var s in o.Sources)
                 {
                     <tr class="@(s.Source.Enabled ? "" : "disabled")">
                         <td>@s.Source.Name <partial name="_Paywall" model="s.Source" /></td>
-                        <td>@s.Source.Region</td>
+                        <td>@s.Source.Location @if (!s.Source.IsNationwide) { <span class="muted small">· @string.Join("/", s.Source.States)</span> }</td>
                         <td class="num">@s.ArticleCount</td>
                         <td>
                             @if (!s.Source.Enabled)

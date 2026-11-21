@@ -8,6 +8,7 @@
     var view = Model.View == StoryView.Latest ? "latest" : "top";
     var categorySlug = Model.CategoryFilter is { } cf ? Categoriser.Slug(cf) : null;
     var exclusive = Model.Exclusive ? "true" : null;
+    var loc = Model.LocationFilter;
 }
 
 <section class="intro">
@@ -22,11 +23,12 @@
         <input id="q" name="q" type="search" value="@q" maxlength="@HeadlineSearch.MaxQueryLength"
                placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
         @if (Model.OwnerFilter is not null) { <input type="hidden" name="owner" value="@Model.OwnerFilter.Key" /> }
+        @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
         <button type="submit">Search</button>
         @if (q is not null)
         {
-            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Clear</a>
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-location="@loc">Clear</a>
         }
     </form>
 </section>
@@ -34,13 +36,13 @@
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-location="@loc" asp-route-q="@q">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">Latest</a>
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-location="@loc" asp-route-q="@q">Latest</a>
         @if (Model.OwnerFilter is not null)
         {
             <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-location="@loc" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
         }
     </div>
 
@@ -56,17 +58,25 @@
                 <option value="@o.Key" selected="@(Model.OwnerFilter?.Key == o.Key)">@o.Name</option>
             }
         </select>
+        <label for="location">Location</label>
+        <select id="location" name="location" onchange="this.form.submit()">
+            <option value="">All locations</option>
+            @foreach (var l in Model.Locations)
+            {
+                <option value="@l" selected="@(loc == l)">@Locations.DisplayName(l)</option>
+            }
+        </select>
         <noscript><button type="submit">Filter</button></noscript>
     </form>
 </div>
 
 <nav class="categories" aria-label="Categories">
     <a class="cat @(Model.CategoryFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q">All <span class="count">@Model.AllCount</span></a>
+       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc">All <span class="count">@Model.AllCount</span></a>
     @foreach (var c in Enum.GetValues<Category>())
     {
         <a class="cat @(Model.CategoryFilter == c ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q"
+           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
            asp-route-category="@Categoriser.Slug(c)">@Categoriser.DisplayName(c) <span class="count">@Model.CategoryCounts.GetValueOrDefault(c)</span></a>
     }
 </nav>
@@ -74,7 +84,7 @@
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-q="@q">
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-location="@loc" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -95,9 +105,9 @@ else if (Model.Stories.Count == 0 && q is not null)
             Every word has to appear in the same headline. Try fewer words,
             @if (Model.View == StoryView.Top)
             {
-                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
+                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-location="@loc" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
             }
-            or <a asp-action="Index" asp-route-q="@q">search every owner and category</a>.
+            or <a asp-action="Index" asp-route-q="@q">search every owner, category and location</a>.
         </p>
     </div>
 }
@@ -105,7 +115,7 @@ else if (Model.Stories.Count == 0)
 {
     <div class="empty">
         <h2>No stories match</h2>
-        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a>, another owner or another category.</p>
+        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a>, another owner, category or location.</p>
     </div>
 }
 else

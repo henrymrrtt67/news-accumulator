@@ -56,7 +56,7 @@
             {
                 <article class="headline">
                     <div class="headline-meta">
-                        <span class="source">@a.Source.Name <partial name="_Paywall" model="a.Source" /></span>
+                        <span class="source">@a.Source.Name <partial name="_Paywall" model="a.Source" /> <span class="location" title="Where this outlet is relevant">@a.Source.Location</span></span>
                         <time datetime="@Display.Iso(a.PublishedUtc)" title="@Display.Local(a.PublishedUtc)">@Display.Ago(a.PublishedUtc)</time>
                     </div>
                     <h3><a href="@a.Url" target="_blank" rel="noopener">@a.Title</a></h3>
