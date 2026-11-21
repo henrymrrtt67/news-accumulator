@@ -41,4 +41,7 @@ public sealed class SourceDefinition
     public string FeedUrl { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public string? Note { get; set; }
+
+    /// <summary>Most of the outlet's stories need a subscription (checked against the publisher's own isAccessibleForFree markup).</summary>
+    public bool Paywalled { get; set; }
 }
