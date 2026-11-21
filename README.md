@@ -49,10 +49,24 @@ Add an entry to `sources.json` with an `Owner` key from the `Owners` list and re
 where it is relevant: either `"Location": "Nationwide"` with no `States`, or the area it serves plus its state codes,
 e.g. `"Location": "Bendigo & central Victoria", "States": ["VIC"]`. The app checks this on startup and refuses to
 run (listing each problem) if a source fails, and a test checks the real file too. The front page's Location filter
-shows stories covered by at least one outlet relevant to the chosen state, or by a nationwide outlet. Set `"Paywalled": true` if
+shows stories covered by at least one outlet relevant to the chosen state, or by a nationwide outlet. Local outlets also
+need their home town's `"Latitude"` and `"Longitude"` (nationwide ones have none); these drive "near me". Set `"Paywalled": true` if
 most of the outlet's stories need a subscription (check the `isAccessibleForFree` flag in an article page's
 markup). Subscriber only outlets get a padlock marker on story cards, story pages and the Sources page. To keep a source visible
 on the ownership page without polling it, set `"Enabled": false` and a `"Note"`.
+
+### Near me
+
+On page load the browser is asked for the reader's location (browsers only allow this on https or localhost).
+If it's found, local news is promoted; if not (blocked, unsupported, or plain http), the feed keeps its usual
+order unless the reader picks an area from the list. A picked area or "Turn off" is remembered and never
+overridden by detection; a detected location is refreshed once per browser session, and dropped if location
+access is later blocked. The point is rounded to 0.1° (about 10 km) and kept only in a cookie for this site
+(`near` = `auto:lat:lon`, `manual:lat:lon` or `off`, 30 days); nothing is logged or stored on the server. Stories are then reordered, not
+filtered: those covered by an outlet based within 150 km come first (closest outlet first), then those covered
+by an outlet in the reader's state (taken from the nearest outlet within 300 km), then everything else in the
+usual order. Limitation: ACM papers share network-wide stories, so a story can be labelled "Near you" because
+your local paper ran it, even if it happened elsewhere.
 
 ### How stories are grouped
 
