@@ -39,7 +39,7 @@
       { "Id": "daily-advertiser",       "Name": "The Daily Advertiser (Wagga)", "Owner": "acm", "Location": "Wagga Wagga & the Riverina", "States": ["NSW"], "Latitude": -35.12, "Longitude": 147.37, "FeedUrl": "https://www.dailyadvertiser.com.au/rss.xml", "Paywalled": true },
       { "Id": "central-western-daily",  "Name": "Central Western Daily",      "Owner": "acm", "Location": "Orange & the Central West", "States": ["NSW"], "Latitude": -33.28, "Longitude": 149.10, "FeedUrl": "https://www.centralwesterndaily.com.au/rss.xml", "Paywalled": true },
       { "Id": "northern-daily-leader",  "Name": "The Northern Daily Leader",  "Owner": "acm", "Location": "Tamworth & New England", "States": ["NSW"], "Latitude": -31.09, "Longitude": 150.93, "FeedUrl": "https://www.northerndailyleader.com.au/rss.xml", "Paywalled": true },
-      { "Id": "port-macquarie-news",    "Name": "Port Macquarie News",        "Owner": "acm", "Location": "Port Macquarie & the Mid North Coast", "States": ["NSW"], "Latitude": -31.43, "Longitude": 152.91, "FeedUrl": "https://www.portnews.com.au/rss.xml", "Paywalled": true },
+      { "Id": "port-macquarie-news",    "Name": "Port Macquarie News",        "Owner": "acm", "Location": "Port Macquarie & the Mid North Coast", "States": ["NSW"], "Latitude": -31.43, "Longitude": 152.91, "FeedUrl": "https://www.portnews.com.au/rss.xml", "WindowHours": 168, "Paywalled": true },
       { "Id": "bendigo-advertiser",     "Name": "Bendigo Advertiser",         "Owner": "acm", "Location": "Bendigo & central Victoria", "States": ["VIC"], "Latitude": -36.76, "Longitude": 144.28, "FeedUrl": "https://www.bendigoadvertiser.com.au/rss.xml", "Paywalled": true },
       { "Id": "the-courier-ballarat",   "Name": "The Courier (Ballarat)",     "Owner": "acm", "Location": "Ballarat & western Victoria", "States": ["VIC"], "Latitude": -37.56, "Longitude": 143.85, "FeedUrl": "https://www.thecourier.com.au/rss.xml", "Paywalled": true },
       { "Id": "the-standard",           "Name": "The Standard (Warrnambool)", "Owner": "acm", "Location": "Warrnambool & south-west Victoria", "States": ["VIC"], "Latitude": -38.38, "Longitude": 142.48, "FeedUrl": "https://www.standard.net.au/rss.xml", "Paywalled": true },
@@ -48,13 +48,13 @@
       { "Id": "guardian-au",       "Name": "Guardian Australia",     "Owner": "guardian",     "Location": "Nationwide", "FeedUrl": "https://www.theguardian.com/australia-news/rss" },
       { "Id": "conversation-au",   "Name": "The Conversation AU",    "Owner": "conversation", "Location": "Nationwide", "FeedUrl": "https://theconversation.com/au/articles.atom" },
 
-      { "Id": "crikey",            "Name": "Crikey",                 "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.crikey.com.au/feed/", "Paywalled": true },
-      { "Id": "the-mandarin",      "Name": "The Mandarin",           "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.themandarin.com.au/feed/", "Paywalled": true },
-      { "Id": "innovationaus",     "Name": "InnovationAus",          "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.innovationaus.com/feed/" },
-      { "Id": "reneweconomy",      "Name": "RenewEconomy",           "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://reneweconomy.com.au/feed/" },
+      { "Id": "crikey",            "Name": "Crikey",                 "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.crikey.com.au/feed/", "WindowHours": 168, "Paywalled": true },
+      { "Id": "the-mandarin",      "Name": "The Mandarin",           "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.themandarin.com.au/feed/", "WindowHours": 168, "Paywalled": true },
+      { "Id": "innovationaus",     "Name": "InnovationAus",          "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://www.innovationaus.com/feed/", "WindowHours": 168 },
+      { "Id": "reneweconomy",      "Name": "RenewEconomy",           "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://reneweconomy.com.au/feed/", "WindowHours": 168 },
       { "Id": "riotact",           "Name": "Region Canberra (RiotACT)", "Owner": "independent", "Location": "Canberra & region", "States": ["ACT"], "Latitude": -35.28, "Longitude": 149.13,    "FeedUrl": "https://the-riotact.com/feed" },
 
-      { "Id": "red-flag",          "Name": "Red Flag",               "Owner": "socialist-alternative", "Location": "Nationwide", "FeedUrl": "https://redflag.org.au/rss/" },
+      { "Id": "red-flag",          "Name": "Red Flag",               "Owner": "socialist-alternative", "Location": "Nationwide", "FeedUrl": "https://redflag.org.au/rss/", "WindowHours": 168 },
 
       { "Id": "news-com-au",       "Name": "news.com.au",            "Owner": "newscorp",     "Location": "Nationwide", "FeedUrl": "https://www.news.com.au/feed/",          "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403). Needs a licensing arrangement or an aggregator API." },
       { "Id": "the-australian",    "Name": "The Australian",         "Owner": "newscorp",     "Location": "Nationwide", "FeedUrl": "https://www.theaustralian.com.au/feed/", "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." },
