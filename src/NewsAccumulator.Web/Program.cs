@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using NewsAccumulator.Web.Data;
 using NewsAccumulator.Web.Models;
 using NewsAccumulator.Web.Services;
@@ -41,6 +42,11 @@ builder.Services.AddHostedService<FeedPollingService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Location check: refuse to start with a source that doesn't say where it's relevant (or has other catalogue errors).
+var catalogErrors = app.Services.GetRequiredService<IOptions<SourceCatalog>>().Value.Validate();
+if (catalogErrors.Count > 0)
+    throw new InvalidOperationException("sources.json has problems:\n  " + string.Join("\n  ", catalogErrors));
 
 // Proof of concept: create the schema on startup. Switch to EF migrations once the schema settles.
 using (var scope = app.Services.CreateScope())
