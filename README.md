@@ -36,6 +36,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 | Feed parser | `Services/FeedParser.cs` | Tolerant RSS 2.0 / RSS 1.0 / Atom parser; handles AU time zones and wrong weekdays |
 | Poller | `Services/FeedPollingService.cs` | Background service: fetches feeds in parallel, stores new articles, prunes after 14 days |
 | Clusterer | `Services/StoryClusterer.cs` | Groups articles into stories (see below) |
+| Categoriser | `Services/Categoriser.cs` | Sorts articles into Local News, World News, Business or Sport from feed tags, URL sections, outlet and headline keywords; a story takes its articles' majority |
 | Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
 | Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/about` |
 
