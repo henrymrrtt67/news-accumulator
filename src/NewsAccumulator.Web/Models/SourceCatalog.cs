@@ -1,3 +1,5 @@
+using NewsAccumulator.Web.Services;
+
 namespace NewsAccumulator.Web.Models;
 
 /// <summary>
@@ -46,6 +48,12 @@ public sealed class SourceCatalog
                 errors.Add($"{name}: Location is '{s.Location}' but no States are listed. List its States, or set Location to '{Locations.Nationwide}'.");
             if (!s.IsNationwide && s.Location == Locations.Nationwide)
                 errors.Add($"{name}: Location is '{Locations.Nationwide}' but States are listed. Remove the States, or name the area it serves.");
+            if (s.Latitude.HasValue != s.Longitude.HasValue)
+                errors.Add($"{name}: give both Latitude and Longitude, or neither.");
+            if (s.Point is not null && s.IsNationwide)
+                errors.Add($"{name}: nationwide outlets have no home town; remove Latitude/Longitude.");
+            if (s.Point is { } q && (q.Latitude is < -44 or > -9 || q.Longitude is < 112 or > 155))
+                errors.Add($"{name}: Latitude/Longitude ({q.Latitude}, {q.Longitude}) is outside Australia. Latitude is negative, e.g. -36.76, 144.28.");
         }
         foreach (var dup in Sources.GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             errors.Add($"Source id '{dup.Key}' is used more than once.");
@@ -93,6 +101,13 @@ public sealed class SourceDefinition
     public List<string> States { get; set; } = [];
 
     public bool IsNationwide => States.Count == 0;
+
+    /// <summary>Where the outlet is based (its home town). Local outlets only; used to promote news near the reader.</summary>
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
+    public GeoPoint? Point =>
+        Latitude is { } lat && Longitude is { } lon ? new(lat, lon) : null;
 
     /// <summary>True if the outlet is relevant to the given location key ("nationwide" or a state code).</summary>
     public bool ServesLocation(string key) =>
