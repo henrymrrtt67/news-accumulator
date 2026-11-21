@@ -27,11 +27,22 @@
       { "Id": "7news",             "Name": "7NEWS",                  "Owner": "seven",        "Region": "National", "FeedUrl": "https://7news.com.au/rss" },
       { "Id": "the-west",          "Name": "The West Australian",    "Owner": "seven",        "Region": "WA",       "FeedUrl": "https://thewest.com.au/rss" },
       { "Id": "perthnow",          "Name": "PerthNow",               "Owner": "seven",        "Region": "WA",       "FeedUrl": "https://www.perthnow.com.au/rss" },
+      { "Id": "the-west-regional", "Name": "The West Australian — Regional", "Owner": "seven", "Region": "Regional WA", "FeedUrl": "https://thewest.com.au/news/regional/rss", "Note": "Geraldton Guardian, Kalgoorlie Miner, Albany Advertiser and South Western Times." },
 
       { "Id": "canberra-times",    "Name": "The Canberra Times",     "Owner": "acm",          "Region": "ACT",      "FeedUrl": "https://www.canberratimes.com.au/rss.xml" },
       { "Id": "newcastle-herald",  "Name": "Newcastle Herald",       "Owner": "acm",          "Region": "NSW",      "FeedUrl": "https://www.newcastleherald.com.au/rss.xml" },
       { "Id": "illawarra-mercury", "Name": "Illawarra Mercury",      "Owner": "acm",          "Region": "NSW",      "FeedUrl": "https://www.illawarramercury.com.au/rss.xml" },
       { "Id": "the-examiner",      "Name": "The Examiner",           "Owner": "acm",          "Region": "TAS",      "FeedUrl": "https://www.examiner.com.au/rss.xml" },
+
+      { "Id": "border-mail",            "Name": "The Border Mail",            "Owner": "acm", "Region": "Regional NSW", "FeedUrl": "https://www.bordermail.com.au/rss.xml" },
+      { "Id": "daily-advertiser",       "Name": "The Daily Advertiser (Wagga)", "Owner": "acm", "Region": "Regional NSW", "FeedUrl": "https://www.dailyadvertiser.com.au/rss.xml" },
+      { "Id": "central-western-daily",  "Name": "Central Western Daily",      "Owner": "acm", "Region": "Regional NSW", "FeedUrl": "https://www.centralwesterndaily.com.au/rss.xml" },
+      { "Id": "northern-daily-leader",  "Name": "The Northern Daily Leader",  "Owner": "acm", "Region": "Regional NSW", "FeedUrl": "https://www.northerndailyleader.com.au/rss.xml" },
+      { "Id": "port-macquarie-news",    "Name": "Port Macquarie News",        "Owner": "acm", "Region": "Regional NSW", "FeedUrl": "https://www.portnews.com.au/rss.xml" },
+      { "Id": "bendigo-advertiser",     "Name": "Bendigo Advertiser",         "Owner": "acm", "Region": "Regional VIC", "FeedUrl": "https://www.bendigoadvertiser.com.au/rss.xml" },
+      { "Id": "the-courier-ballarat",   "Name": "The Courier (Ballarat)",     "Owner": "acm", "Region": "Regional VIC", "FeedUrl": "https://www.thecourier.com.au/rss.xml" },
+      { "Id": "the-standard",           "Name": "The Standard (Warrnambool)", "Owner": "acm", "Region": "Regional VIC", "FeedUrl": "https://www.standard.net.au/rss.xml" },
+      { "Id": "the-advocate",           "Name": "The Advocate (Burnie)",      "Owner": "acm", "Region": "Regional TAS", "FeedUrl": "https://www.theadvocate.com.au/rss.xml" },
 
       { "Id": "guardian-au",       "Name": "Guardian Australia",     "Owner": "guardian",     "Region": "National", "FeedUrl": "https://www.theguardian.com/australia-news/rss" },
       { "Id": "conversation-au",   "Name": "The Conversation AU",    "Owner": "conversation", "Region": "National", "FeedUrl": "https://theconversation.com/au/articles.atom" },
@@ -44,7 +55,10 @@
 
       { "Id": "news-com-au",       "Name": "news.com.au",            "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.news.com.au/feed/",          "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403). Needs a licensing arrangement or an aggregator API." },
       { "Id": "the-australian",    "Name": "The Australian",         "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.theaustralian.com.au/feed/", "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." },
-      { "Id": "sky-news-au",       "Name": "Sky News Australia",     "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.skynews.com.au/rss",         "Enabled": false, "Note": "Feed endpoint returns an empty document." }
+      { "Id": "sky-news-au",       "Name": "Sky News Australia",     "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.skynews.com.au/rss",         "Enabled": false, "Note": "Feed endpoint returns an empty document." },
+      { "Id": "geelong-advertiser", "Name": "Geelong Advertiser",          "Owner": "newscorp",     "Region": "Regional VIC", "FeedUrl": "https://www.geelongadvertiser.com.au/feed", "Enabled": false, "Note": "Feed endpoint returns an empty document." },
+      { "Id": "cairns-post",        "Name": "The Cairns Post",             "Owner": "newscorp",     "Region": "Regional QLD", "FeedUrl": "https://www.cairnspost.com.au/feed",        "Enabled": false, "Note": "Feed endpoint returns an empty document." },
+      { "Id": "nt-news",            "Name": "NT News",                     "Owner": "newscorp",     "Region": "NT",           "FeedUrl": "https://www.ntnews.com.au/feed",            "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." }
     ]
   }
 }
