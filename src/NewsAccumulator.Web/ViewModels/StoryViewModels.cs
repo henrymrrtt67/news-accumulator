@@ -37,7 +37,8 @@ public sealed record StoryFilter(
     bool Exclusive = false,
     Category? Category = null,
     HeadlineSearch? Search = null,
-    string? Location = null);
+    string? Location = null,
+    UserArea? Near = null);
 
 public sealed class StoryListViewModel
 {
@@ -50,6 +51,14 @@ public sealed class StoryListViewModel
     /// <summary>"nationwide" or a state code; null for all locations.</summary>
     public string? LocationFilter { get; init; }
     public required IReadOnlyList<string> Locations { get; init; }
+    /// <summary>The reader's area when "near me" is on; null otherwise.</summary>
+    public UserArea? Near { get; init; }
+    /// <summary>The stored near-me choice; null when nothing is stored yet (the page will try to detect the location).</summary>
+    public NearPreference? NearPreference { get; init; }
+    /// <summary>How close each listed story is to the reader (only when "near me" is on).</summary>
+    public IReadOnlyDictionary<int, StoryProximity> Proximities { get; init; } = new Dictionary<int, StoryProximity>();
+    /// <summary>Areas the reader can pick by hand: each local outlet's home town.</summary>
+    public required IReadOnlyList<(string Name, string Value)> NearOptions { get; init; }
     /// <summary>How many stories each category tab would show, for the current view and owner.</summary>
     public IReadOnlyDictionary<Category, int> CategoryCounts { get; init; } = new Dictionary<Category, int>();
     public int AllCount { get; init; }

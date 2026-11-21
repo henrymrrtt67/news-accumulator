@@ -96,6 +96,17 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; padding: 0 1px; 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) mark { background: #6b5a12; } }
 .matched-from { margin: 2px 0 0; }
 
+/* ---------- Near me ---------- */
+.near { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 14px; }
+.near-status { margin: 0; }
+.near-status .near-action { margin-left: 8px; font-size: 13px; }
+.near-pick { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.near-pick select, .near-pick button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.near-msg { flex-basis: 100%; margin: 0; }
+.near-msg:empty { display: none; }
+.near-label { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--ok); }
+.near-label.state { color: var(--muted); font-weight: 500; }
+
 /* ---------- Categories ---------- */
 .categories { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 0 0; }
 .cat { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); background: var(--surface); }

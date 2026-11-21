@@ -5,10 +5,12 @@
         ? $"Search: {q}"
         : Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
     ViewData["Search"] = Model.Search; // read by _StoryCard to highlight matches
+    ViewData["Proximity"] = Model.Proximities; // read by _StoryCard for "Near you" labels
     var view = Model.View == StoryView.Latest ? "latest" : "top";
     var categorySlug = Model.CategoryFilter is { } cf ? Categoriser.Slug(cf) : null;
     var exclusive = Model.Exclusive ? "true" : null;
     var loc = Model.LocationFilter;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
 <section class="intro">
@@ -31,7 +33,64 @@
             <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-location="@loc">Clear</a>
         }
     </form>
+
+    @* Near me: on page load the browser is asked for the reader's location (near-me.js). If it's found, stories
+       from the closest outlets move up; if not, the feed keeps its usual order unless the reader picks an area. *@
+    @{
+        var nearMode = Model.NearPreference?.Mode switch
+        {
+            NearMode.Auto => "auto",
+            NearMode.Manual => "manual",
+            NearMode.Off => "off",
+            _ => "none",
+        };
+    }
+    <div class="near" data-near data-return="@returnUrl" data-near-mode="@nearMode" data-near-point="@Model.NearPreference?.Point?.ToValue()">
+        @if (Model.Near is { } near)
+        {
+            <p class="near-status">
+                <span class="pin" aria-hidden="true">📍</span>
+                @if (near.Name is not null)
+                {
+                    <text>Showing news near <strong>@near.Name</strong> first@(nearMode == "auto" ? " (from your location)" : "").</text>
+                }
+                else
+                {
+                    <text>We don't read any local outlets near you yet, so stories are in the usual order.</text>
+                }
+                @if (nearMode == "manual")
+                {
+                    <a asp-action="Near" asp-route-returnUrl="@returnUrl" class="near-action">Use my location</a>
+                }
+                <a asp-action="Near" asp-route-mode="off" asp-route-returnUrl="@returnUrl" class="near-action">Turn off</a>
+            </p>
+        }
+        else if (nearMode == "off")
+        {
+            <p class="near-status muted">
+                Local news first is off.
+                <a asp-action="Near" asp-route-returnUrl="@returnUrl" class="near-action">Turn on</a>
+            </p>
+        }
+        <form method="get" asp-action="Near" class="near-pick">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <label for="near-at">@(Model.Near is null ? "See local news first:" : "Change area")</label>
+            <select id="near-at" name="at" data-near-pick>
+                <option value="">Choose your area…</option>
+                @foreach (var (name, value) in Model.NearOptions)
+                {
+                    <option value="@value">@name</option>
+                }
+            </select>
+            <noscript><button type="submit">Go</button></noscript>
+        </form>
+        <p class="near-msg muted small" data-near-msg role="status" aria-live="polite"></p>
+    </div>
 </section>
+
+@section Scripts {
+    <script src="~/js/near-me.js" asp-append-version="true"></script>
+}
 
 <div class="toolbar">
     <div class="tabs" role="tablist">
