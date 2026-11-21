@@ -45,7 +45,11 @@ var app = builder.Build();
 // Proof of concept: create the schema on startup. Switch to EF migrations once the schema settles.
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<NewsDbContext>().Database.EnsureCreated();
+    var db = scope.ServiceProvider.GetRequiredService<NewsDbContext>();
+    db.Database.EnsureCreated();
+    // EnsureCreated doesn't alter existing databases, so add columns introduced since the first release.
+    if (!db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM pragma_table_info('Articles') WHERE name = 'FeedTags'").AsEnumerable().Single().Equals(1))
+        db.Database.ExecuteSqlRaw("ALTER TABLE Articles ADD COLUMN FeedTags TEXT NOT NULL DEFAULT ''");
 }
 
 if (!app.Environment.IsDevelopment())
