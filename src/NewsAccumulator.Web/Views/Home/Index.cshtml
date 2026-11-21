@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
     var view = Model.View == StoryView.Latest ? "latest" : "top";
+    var categorySlug = Model.CategoryFilter is { } cf ? Categoriser.Slug(cf) : null;
 }
 
 <section class="intro">
@@ -15,18 +16,19 @@
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key">Latest</a>
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Latest</a>
         @if (Model.OwnerFilter is not null)
         {
             <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true">Only in @Model.OwnerFilter.Name</a>
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug">Only in @Model.OwnerFilter.Name</a>
         }
     </div>
 
     <form method="get" class="owner-filter">
         <input type="hidden" name="view" value="@view" />
+        @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
         <label for="owner">Owner</label>
         <select id="owner" name="owner" onchange="this.form.submit()">
             <option value="">All owners</option>
@@ -39,10 +41,21 @@
     </form>
 </div>
 
+<nav class="categories" aria-label="Categories">
+    <a class="cat @(Model.CategoryFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
+       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@(Model.Exclusive ? "true" : null)">All <span class="count">@Model.AllCount</span></a>
+    @foreach (var c in Enum.GetValues<Category>())
+    {
+        <a class="cat @(Model.CategoryFilter == c ? "active" : "")" asp-action="Index" asp-route-view="@view"
+           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@(Model.Exclusive ? "true" : null)"
+           asp-route-category="@Categoriser.Slug(c)">@Categoriser.DisplayName(c) <span class="count">@Model.CategoryCounts.GetValueOrDefault(c)</span></a>
+    }
+</nav>
+
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key">
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -59,7 +72,7 @@ else if (Model.Stories.Count == 0)
 {
     <div class="empty">
         <h2>No stories match</h2>
-        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a> or another owner.</p>
+        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a>, another owner or another category.</p>
     </div>
 }
 else

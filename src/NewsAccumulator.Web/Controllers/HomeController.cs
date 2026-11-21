@@ -9,16 +9,18 @@ namespace NewsAccumulator.Web.Controllers;
 
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
-    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true</summary>
+    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, CancellationToken ct)
+    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, CancellationToken ct)
     {
         var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) ? StoryView.Latest : StoryView.Top;
         var ownerFilter = owner is null ? null : catalog.Value.FindOwner(owner);
         if (ownerFilter is null) exclusive = false;
+        var categoryFilter = Categoriser.FromSlug(category);
 
         var snapshot = await stories.GetAsync(ct);
-        var list = await stories.ListAsync(storyView, ownerFilter?.Key, exclusive, ct);
+        var list = await stories.ListAsync(storyView, ownerFilter?.Key, exclusive, categoryFilter, ct);
+        var counts = await stories.CountByCategoryAsync(storyView, ownerFilter?.Key, exclusive, ct);
 
         return View(new StoryListViewModel
         {
@@ -26,6 +28,9 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             View = storyView,
             Owners = catalog.Value.ActiveOwners.ToList(),
             OwnerFilter = ownerFilter,
+            CategoryFilter = categoryFilter,
+            CategoryCounts = counts,
+            AllCount = counts.Values.Sum(),
             Exclusive = exclusive,
             TotalArticles = snapshot.ArticleCount,
             BuiltUtc = snapshot.BuiltUtc,
