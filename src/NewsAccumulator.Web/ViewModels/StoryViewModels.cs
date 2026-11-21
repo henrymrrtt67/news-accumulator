@@ -30,6 +30,15 @@ public sealed record Story(
 
 public enum StoryView { Top, Latest }
 
+/// <summary>Everything the front page can filter stories by.</summary>
+public sealed record StoryFilter(
+    StoryView View,
+    string? OwnerKey = null,
+    bool Exclusive = false,
+    Category? Category = null,
+    HeadlineSearch? Search = null,
+    string? Location = null);
+
 public sealed class StoryListViewModel
 {
     public required IReadOnlyList<Story> Stories { get; init; }
@@ -38,6 +47,9 @@ public sealed class StoryListViewModel
     public OwnerGroup? OwnerFilter { get; init; }
     public Category? CategoryFilter { get; init; }
     public HeadlineSearch? Search { get; init; }
+    /// <summary>"nationwide" or a state code; null for all locations.</summary>
+    public string? LocationFilter { get; init; }
+    public required IReadOnlyList<string> Locations { get; init; }
     /// <summary>How many stories each category tab would show, for the current view and owner.</summary>
     public IReadOnlyDictionary<Category, int> CategoryCounts { get; init; } = new Dictionary<Category, int>();
     public int AllCount { get; init; }
