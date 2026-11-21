@@ -45,7 +45,9 @@ Settings (`appsettings.json`): `Polling:IntervalMinutes`, `Polling:RetentionDays
 
 ### Adding a source
 
-Add an entry to `sources.json` with an `Owner` key from the `Owners` list and restart. To keep a source visible
+Add an entry to `sources.json` with an `Owner` key from the `Owners` list and restart. Set `"Paywalled": true` if
+most of the outlet's stories need a subscription (check the `isAccessibleForFree` flag in an article page's
+markup). Paywalled outlets get a padlock marker on story cards, story pages and the Sources page. To keep a source visible
 on the ownership page without polling it, set `"Enabled": false` and a `"Note"`.
 
 ### How stories are grouped
