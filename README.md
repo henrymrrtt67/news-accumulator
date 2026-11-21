@@ -53,7 +53,10 @@ shows stories covered by at least one outlet relevant to the chosen state, or by
 need their home town's `"Latitude"` and `"Longitude"` (nationwide ones have none); these drive "near me". Set `"Paywalled": true` if
 most of the outlet's stories need a subscription (check the `isAccessibleForFree` flag in an article page's
 markup). Subscriber only outlets get a padlock marker on story cards, story pages and the Sources page. To keep a source visible
-on the ownership page without polling it, set `"Enabled": false` and a `"Note"`.
+on the ownership page without polling it, set `"Enabled": false` and a `"Note"`. For an outlet that publishes only a few
+pieces a week, set `"WindowHours": 168` so its stories stay for 7 days instead of the default 48 hours
+(`Stories:WindowHours`); it can't exceed the retention period. Currently: Red Flag, Crikey, RenewEconomy, The
+Mandarin, InnovationAus and Port Macquarie News (about 2 stories a day or fewer).
 
 ### Near me
 
