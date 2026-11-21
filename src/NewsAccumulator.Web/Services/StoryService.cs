@@ -100,9 +100,9 @@ public sealed class StoryService(
         return members[best];
     }
 
-    public async Task<IReadOnlyList<Story>> ListAsync(StoryView view, string? ownerKey, bool exclusive, Category? category, CancellationToken ct)
+    public async Task<IReadOnlyList<Story>> ListAsync(StoryView view, string? ownerKey, bool exclusive, Category? category, HeadlineSearch? search, CancellationToken ct)
     {
-        var query = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, category);
+        var query = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, category, search);
 
         return view switch
         {
@@ -121,17 +121,21 @@ public sealed class StoryService(
     }
 
     /// <summary>Stories per category for a view and owner, before the page-size limit.</summary>
-    public async Task<IReadOnlyDictionary<Category, int>> CountByCategoryAsync(StoryView view, string? ownerKey, bool exclusive, CancellationToken ct)
+    public async Task<IReadOnlyDictionary<Category, int>> CountByCategoryAsync(StoryView view, string? ownerKey, bool exclusive, HeadlineSearch? search, CancellationToken ct)
     {
-        var counts = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, null)
+        var counts = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, null, search)
             .GroupBy(s => s.Category)
             .ToDictionary(g => g.Key, g => g.Count());
         foreach (var c in Enum.GetValues<Category>()) counts.TryAdd(c, 0);
         return counts;
     }
 
-    private static IEnumerable<Story> Filter(IEnumerable<Story> query, StoryView view, string? ownerKey, bool exclusive, Category? category)
+    private static IEnumerable<Story> Filter(IEnumerable<Story> query, StoryView view, string? ownerKey, bool exclusive, Category? category, HeadlineSearch? search)
     {
+        // A story matches when any outlet's headline for it contains every search term.
+        if (search is not null)
+            query = query.Where(s => s.Articles.Any(a => search.Matches(a.Title)));
+
         if (category is not null)
             query = query.Where(s => s.Category == category);
 
