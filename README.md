@@ -60,6 +60,12 @@ joining unrelated stories A and C.
 ## Current state (first live run, 21 Nov 2026)
 
 - **24 feeds, 8 owner groups, all polling successfully.** About 625 articles in a 48-hour window.
+- **Regional papers added 22 Nov 2026** (34 feeds in total): nine ACM regional dailies across regional NSW, VIC and
+  TAS, plus The West's regional feed (Geraldton Guardian, Kalgoorlie Miner, Albany Advertiser, South Western
+  Times). Only one of ACM's Central West papers is included, because Bathurst, Orange and Dubbo share most of their
+  headlines. ACM regional feeds without fresh stories (Katherine Times, North West Star, Cootamundra Herald) and
+  News Corp's regionals (Geelong Advertiser, Cairns Post, NT News; disabled) aren't polled. The regional QLD and SA
+  papers tried (Cairns Post, Mackay Daily Mercury, Port Lincoln Times) had no working feed.
 - **News Corp Australia is missing.** news.com.au, The Australian, Sky News and the capital-city tabloids all
   block automated feed readers (HTTP 403 or an empty feed). They're listed as disabled so the gap is visible.
   Covering them would need a licensing arrangement or a commercial news API.
@@ -71,9 +77,10 @@ joining unrelated stories A and C.
   stabbings, or two "teenage boy charged" stories), and the same event is sometimes split into two stories.
   The next step up is sentence embeddings for headline similarity, used together with the current rules.
 - **Syndication inflates outlet counts.** Nine's SMH, The Age, Brisbane Times and WAtoday often run the same
-  article, and so do The West and PerthNow. Ownership-group counts are unaffected.
+  article, and so do The West and PerthNow. ACM's regional mastheads also share a few network-wide stories
+  a day. Ownership-group counts are unaffected.
 - **Share-of-coverage figures reflect feed size.** Seven West's feeds list 100 items and Nine's list 20, so raw
-  article counts favour Seven West.
+  article counts favour Seven West. ACM now has 13 feeds, so its raw article count is inflated too.
 - **Removed articles aren't detected.** If a publisher pulls a story (e.g. for a suppression order), it stays
   here until it ages out. Before launch this needs a takedown process, or a re-check of each article's URL.
 - Schema is created with `EnsureCreated()`. Switch to EF Core migrations before changing the model.
