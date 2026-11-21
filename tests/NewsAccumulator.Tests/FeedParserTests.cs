@@ -62,4 +62,24 @@ public class FeedParserTests
 
     [Fact]
     public void Unparseable_date_is_null() => Assert.Null(FeedParser.ParseDate("sometime last week"));
+
+    [Fact]
+    public void Reads_rss_and_atom_categories()
+    {
+        const string rss = """
+            <rss version="2.0"><channel>
+              <item><title>T</title><link>https://example.com/a</link>
+                <category><![CDATA[Sport / Cricket]]></category><category>Life &amp; luxury</category><category>sport / cricket</category>
+              </item>
+            </channel></rss>
+            """;
+        Assert.Equal(["Sport / Cricket", "Life & luxury"], Assert.Single(FeedParser.Parse(rss)).Categories);
+
+        const string atom = """
+            <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+              <title>T</title><link href="https://example.org/a"/><category term="world"/><category term="x" label="Business"/>
+            </entry></feed>
+            """;
+        Assert.Equal(["world", "Business"], Assert.Single(FeedParser.Parse(atom)).Categories);
+    }
 }
