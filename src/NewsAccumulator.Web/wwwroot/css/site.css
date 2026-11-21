@@ -150,6 +150,8 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 .headline:first-of-type { border-top: 0; }
 .headline-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
 .headline-meta .source { font-weight: 600; color: var(--text); }
+.headline-meta .location { font-weight: 400; color: var(--muted); }
+.headline-meta .location::before { content: "· "; }
 .headline h3 { font-size: 17px; margin: 4px 0; }
 .headline h3 a { color: var(--text); }
 .headline p { margin: 0; font-size: 14px; color: var(--muted); }
