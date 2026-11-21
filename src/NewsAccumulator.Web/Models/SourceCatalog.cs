@@ -21,6 +21,53 @@ public sealed class SourceCatalog
     /// <summary>Owners that have at least one enabled feed, in catalogue order.</summary>
     public IEnumerable<OwnerGroup> ActiveOwners =>
         Owners.Where(o => EnabledSources.Any(s => s.Owner == o.Key));
+
+    /// <summary>Location filter options: Nationwide, then each state or territory that has an enabled source.</summary>
+    public IEnumerable<string> ActiveLocationKeys =>
+        new[] { Locations.NationwideKey }.Concat(Locations.States.Where(st => EnabledSources.Any(s => s.ServesLocation(st))));
+
+    /// <summary>
+    /// The location check: every source must say where it is relevant. Nationwide sources list no states and use
+    /// the Nationwide label; every other source names its area and lists valid state codes. Returns the problems found.
+    /// </summary>
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        foreach (var s in Sources)
+        {
+            var name = string.IsNullOrEmpty(s.Id) ? s.Name : s.Id;
+            if (FindOwner(s.Owner) is null)
+                errors.Add($"{name}: owner '{s.Owner}' is not in the Owners list.");
+            if (string.IsNullOrWhiteSpace(s.Location))
+                errors.Add($"{name}: Location is missing.");
+            foreach (var st in s.States.Where(st => !Locations.States.Contains(st)))
+                errors.Add($"{name}: '{st}' is not a state or territory code ({string.Join(", ", Locations.States)}).");
+            if (s.IsNationwide && s.Location != Locations.Nationwide)
+                errors.Add($"{name}: Location is '{s.Location}' but no States are listed. List its States, or set Location to '{Locations.Nationwide}'.");
+            if (!s.IsNationwide && s.Location == Locations.Nationwide)
+                errors.Add($"{name}: Location is '{Locations.Nationwide}' but States are listed. Remove the States, or name the area it serves.");
+        }
+        foreach (var dup in Sources.GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+            errors.Add($"Source id '{dup.Key}' is used more than once.");
+        return errors;
+    }
+}
+
+/// <summary>Location keys used by sources.json and the front-page filter.</summary>
+public static class Locations
+{
+    public const string Nationwide = "Nationwide";
+    public const string NationwideKey = "nationwide";
+
+    /// <summary>States and territories, in the order the filter lists them.</summary>
+    public static readonly IReadOnlyList<string> States = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
+
+    public static string? Normalise(string? key) =>
+        key is null ? null
+        : key.Equals(NationwideKey, StringComparison.OrdinalIgnoreCase) ? NationwideKey
+        : States.FirstOrDefault(s => s.Equals(key, StringComparison.OrdinalIgnoreCase));
+
+    public static string DisplayName(string key) => key == NationwideKey ? Nationwide : key;
 }
 
 public sealed class OwnerGroup
@@ -37,7 +84,21 @@ public sealed class SourceDefinition
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Owner { get; set; } = "";
-    public string Region { get; set; } = "";
+    /// <summary>
+    /// Where the publication is relevant: "Nationwide", or the area it serves, e.g. "Bendigo &amp; Central Victoria".
+    /// </summary>
+    public string Location { get; set; } = "";
+
+    /// <summary>State/territory codes the publication serves. Empty for nationwide outlets.</summary>
+    public List<string> States { get; set; } = [];
+
+    public bool IsNationwide => States.Count == 0;
+
+    /// <summary>True if the outlet is relevant to the given location key ("nationwide" or a state code).</summary>
+    public bool ServesLocation(string key) =>
+        key.Equals(Locations.NationwideKey, StringComparison.OrdinalIgnoreCase)
+            ? IsNationwide
+            : States.Contains(key, StringComparer.OrdinalIgnoreCase);
     public string FeedUrl { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public string? Note { get; set; }
