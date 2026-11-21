@@ -5,7 +5,11 @@ using System.Xml.Linq;
 
 namespace NewsAccumulator.Web.Services;
 
-public sealed record FeedItem(string Title, string Url, string Summary, DateTime? PublishedUtc);
+public sealed record FeedItem(string Title, string Url, string Summary, DateTime? PublishedUtc)
+{
+    /// <summary>Publisher section/topic tags: RSS &lt;category&gt; text or Atom &lt;category term&gt;.</summary>
+    public IReadOnlyList<string> Categories { get; init; } = [];
+}
 
 /// <summary>
 /// A tolerant RSS 2.0 / RSS 1.0 (RDF) / Atom parser. Matches elements by
@@ -58,10 +62,17 @@ public static partial class FeedParser
                 ? Child(e, "published") ?? Child(e, "updated")
                 : Child(e, "pubDate") ?? Child(e, "date") ?? Child(e, "updated"));
 
-            items.Add(new FeedItem(TextTools.Truncate(title, 300), url, summary, date));
+            items.Add(new FeedItem(TextTools.Truncate(title, 300), url, summary, date) { Categories = Categories(e) });
         }
         return items;
     }
+
+    private static List<string> Categories(XElement e) => e.Elements()
+        .Where(c => c.Name.LocalName is "category" or "subject")
+        .Select(c => TextTools.ToPlainText((string?)c.Attribute("label") ?? (string?)c.Attribute("term") ?? c.Value))
+        .Where(t => t.Length is > 0 and <= 100)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
 
     private static string? Child(XElement e, string localName) =>
         e.Elements().FirstOrDefault(c => c.Name.LocalName == localName)?.Value is { Length: > 0 } v ? v.Trim() : null;

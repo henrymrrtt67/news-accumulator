@@ -117,6 +117,7 @@ public sealed class FeedPollingService(
                 article.LastSeenUtc = now;
                 article.Title = item.Title;            // headlines get rewritten; keep the latest
                 if (item.Summary.Length > 0) article.Summary = item.Summary;
+                if (item.Categories.Count > 0) article.FeedTags = Categoriser.JoinTags(item.Categories);
                 continue;
             }
 
@@ -128,6 +129,7 @@ public sealed class FeedPollingService(
                 Title = item.Title,
                 Url = item.Url,
                 Summary = item.Summary,
+                FeedTags = Categoriser.JoinTags(item.Categories),
                 PublishedUtc = published,
                 FirstSeenUtc = now,
                 LastSeenUtc = now,
