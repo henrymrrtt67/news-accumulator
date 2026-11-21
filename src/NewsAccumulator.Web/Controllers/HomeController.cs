@@ -9,18 +9,22 @@ namespace NewsAccumulator.Web.Controllers;
 
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
-    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport</summary>
+    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?q=headline search</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, CancellationToken ct)
+    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? q, CancellationToken ct)
     {
-        var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) ? StoryView.Latest : StoryView.Top;
+        var search = HeadlineSearch.Parse(q);
+        // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
+        var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) || (view is null && search is not null)
+            ? StoryView.Latest
+            : StoryView.Top;
         var ownerFilter = owner is null ? null : catalog.Value.FindOwner(owner);
         if (ownerFilter is null) exclusive = false;
         var categoryFilter = Categoriser.FromSlug(category);
 
         var snapshot = await stories.GetAsync(ct);
-        var list = await stories.ListAsync(storyView, ownerFilter?.Key, exclusive, categoryFilter, ct);
-        var counts = await stories.CountByCategoryAsync(storyView, ownerFilter?.Key, exclusive, ct);
+        var list = await stories.ListAsync(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, ct);
+        var counts = await stories.CountByCategoryAsync(storyView, ownerFilter?.Key, exclusive, search, ct);
 
         return View(new StoryListViewModel
         {
@@ -29,6 +33,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Owners = catalog.Value.ActiveOwners.ToList(),
             OwnerFilter = ownerFilter,
             CategoryFilter = categoryFilter,
+            Search = search,
             CategoryCounts = counts,
             AllCount = counts.Values.Sum(),
             Exclusive = exclusive,
