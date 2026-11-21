@@ -68,6 +68,8 @@ joining unrelated stories A and C.
   headlines. ACM regional feeds without fresh stories (Katherine Times, North West Star, Cootamundra Herald) and
   News Corp's regionals (Geelong Advertiser, Cairns Post, NT News; disabled) aren't polled. The regional QLD and SA
   papers tried (Cairns Post, Mackay Daily Mercury, Port Lincoln Times) had no working feed.
+- **Red Flag added 22 Nov 2026** (35 feeds) under a new owner group, Socialist Alternative (a political
+  organisation), rather than Independent, so its party affiliation is visible. It publishes a few pieces a week.
 - **News Corp Australia is missing.** news.com.au, The Australian, Sky News and the capital-city tabloids all
   block automated feed readers (HTTP 403 or an empty feed). They're listed as disabled so the gap is visible.
   Covering them would need a licensing arrangement or a commercial news API.

@@ -9,7 +9,8 @@
       { "Key": "acm",          "Name": "Australian Community Media",  "Kind": "Commercial",          "Colour": "#5f3dc4", "Description": "Owns The Canberra Times and many regional mastheads." },
       { "Key": "guardian",     "Name": "Guardian Media Group",        "Kind": "Trust-owned",         "Colour": "#0b7285", "Description": "Owned by the Scott Trust. Publishes Guardian Australia." },
       { "Key": "conversation", "Name": "The Conversation",            "Kind": "Not-for-profit",      "Colour": "#2b8a3e", "Description": "Academic-written journalism, published under Creative Commons." },
-      { "Key": "independent",  "Name": "Independent",                 "Kind": "Independent",         "Colour": "#e8590c", "Description": "Smaller independently owned outlets." }
+      { "Key": "independent",  "Name": "Independent",                 "Kind": "Independent",         "Colour": "#e8590c", "Description": "Smaller independently owned outlets." },
+      { "Key": "socialist-alternative", "Name": "Socialist Alternative", "Kind": "Political organisation", "Colour": "#9c36b5", "Description": "Revolutionary socialist organisation. Publishes Red Flag." }
     ],
     "Sources": [
       { "Id": "abc-top",           "Name": "ABC News — Top Stories", "Owner": "abc",          "Region": "National", "FeedUrl": "https://www.abc.net.au/news/feed/45910/rss.xml" },
@@ -52,6 +53,8 @@
       { "Id": "innovationaus",     "Name": "InnovationAus",          "Owner": "independent",  "Region": "National", "FeedUrl": "https://www.innovationaus.com/feed/" },
       { "Id": "reneweconomy",      "Name": "RenewEconomy",           "Owner": "independent",  "Region": "National", "FeedUrl": "https://reneweconomy.com.au/feed/" },
       { "Id": "riotact",           "Name": "Region Canberra (RiotACT)", "Owner": "independent", "Region": "ACT",    "FeedUrl": "https://the-riotact.com/feed" },
+
+      { "Id": "red-flag",          "Name": "Red Flag",               "Owner": "socialist-alternative", "Region": "National", "FeedUrl": "https://redflag.org.au/rss/" },
 
       { "Id": "news-com-au",       "Name": "news.com.au",            "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.news.com.au/feed/",          "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403). Needs a licensing arrangement or an aggregator API." },
       { "Id": "the-australian",    "Name": "The Australian",         "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.theaustralian.com.au/feed/", "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." },
