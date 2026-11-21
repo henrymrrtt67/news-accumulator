@@ -16,6 +16,9 @@ public class Article
     /// <summary>Plain-text snippet, truncated. May be empty.</summary>
     public string Summary { get; set; } = "";
 
+    /// <summary>The publisher's section/topic tags, joined with '|'. Used to categorise the article.</summary>
+    public string FeedTags { get; set; } = "";
+
     /// <summary>When the publisher says it was published (UTC). Falls back to first-seen.</summary>
     public DateTime PublishedUtc { get; set; }
     public DateTime FirstSeenUtc { get; set; }

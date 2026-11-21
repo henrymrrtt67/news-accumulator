@@ -18,6 +18,7 @@ public class NewsDbContext(DbContextOptions<NewsDbContext> options) : DbContext(
             e.Property(a => a.Title).HasMaxLength(500);
             e.Property(a => a.Url).HasMaxLength(2000);
             e.Property(a => a.Summary).HasMaxLength(1000);
+            e.Property(a => a.FeedTags).HasMaxLength(500).HasDefaultValue("");
         });
 
         b.Entity<FeedStatus>(e => e.HasKey(s => s.SourceId));
