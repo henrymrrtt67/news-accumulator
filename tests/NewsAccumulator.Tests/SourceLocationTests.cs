@@ -7,10 +7,10 @@ namespace NewsAccumulator.Tests;
 
 public class SourceLocationTests
 {
-    private static SourceCatalog LoadRealCatalog()
+    private static SourceCatalog LoadRealCatalog([System.Runtime.CompilerServices.CallerFilePath] string thisFile = "")
     {
-        // Walk up from the test output folder to the repo, then read the real sources.json.
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        // Walk up from this test file to the repo root, then read the real sources.json.
+        var dir = new DirectoryInfo(Path.GetDirectoryName(thisFile)!);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "NewsAccumulator.slnx"))) dir = dir.Parent;
         Assert.NotNull(dir);
         var path = Path.Combine(dir.FullName, "src", "NewsAccumulator.Web", "sources.json");
