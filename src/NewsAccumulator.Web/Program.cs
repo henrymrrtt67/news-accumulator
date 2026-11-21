@@ -44,7 +44,8 @@ builder.Services.AddControllersWithViews();
 var app = builder.Build();
 
 // Location check: refuse to start with a source that doesn't say where it's relevant (or has other catalogue errors).
-var catalogErrors = app.Services.GetRequiredService<IOptions<SourceCatalog>>().Value.Validate();
+var catalogErrors = app.Services.GetRequiredService<IOptions<SourceCatalog>>().Value
+    .Validate(retentionHours: app.Services.GetRequiredService<IOptions<PollingOptions>>().Value.RetentionDays * 24);
 if (catalogErrors.Count > 0)
     throw new InvalidOperationException("sources.json has problems:\n  " + string.Join("\n  ", catalogErrors));
 

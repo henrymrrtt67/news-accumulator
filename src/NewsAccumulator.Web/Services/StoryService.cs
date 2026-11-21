@@ -29,6 +29,9 @@ public sealed class StoryService(
 
     public int WindowHours => options.Value.WindowHours;
 
+    /// <summary>How long an outlet's articles stay on the site: its own WindowHours, or the default.</summary>
+    public int WindowFor(SourceDefinition source) => source.WindowHours ?? options.Value.WindowHours;
+
     public void Invalidate() => _snapshot = null;
 
     public async Task<Snapshot> GetAsync(CancellationToken ct = default)
@@ -45,8 +48,10 @@ public sealed class StoryService(
     private async Task<Snapshot> BuildAsync(CancellationToken ct)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        var since = now.AddHours(-options.Value.WindowHours);
         var cat = catalog.Value;
+        // Load enough for the longest window; each article is then kept for its own outlet's window.
+        var longest = cat.Sources.Select(s => WindowFor(s)).Append(options.Value.WindowHours).Max();
+        var since = now.AddHours(-longest);
 
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<NewsDbContext>();
@@ -58,6 +63,7 @@ public sealed class StoryService(
         var articles = rows
             .Select(a => (a, src: cat.FindSource(a.SourceId)))
             .Where(x => x.src is not null && cat.FindOwner(x.src.Owner) is not null)
+            .Where(x => x.a.PublishedUtc >= now.AddHours(-WindowFor(x.src!)))
             .Select(x => new ArticleView(x.a.Id, x.a.Title, x.a.Url, x.a.Summary, x.a.PublishedUtc,
                 x.src!, cat.FindOwner(x.src!.Owner)!,
                 Categoriser.Classify(x.a.SourceId, x.a.Url, Categoriser.SplitTags(x.a.FeedTags), x.a.Title, x.a.Summary)))
