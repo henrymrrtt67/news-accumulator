@@ -1,4 +1,5 @@
 using NewsAccumulator.Web.Models;
+using NewsAccumulator.Web.Services;
 
 namespace NewsAccumulator.Web.ViewModels;
 
@@ -9,7 +10,8 @@ public sealed record ArticleView(
     string Summary,
     DateTime PublishedUtc,
     SourceDefinition Source,
-    OwnerGroup Owner);
+    OwnerGroup Owner,
+    Category Category);
 
 /// <summary>One real-world story and every article we found about it.</summary>
 public sealed record Story(
@@ -17,7 +19,8 @@ public sealed record Story(
     ArticleView Lead,
     IReadOnlyList<ArticleView> Articles,
     IReadOnlyList<OwnerGroup> CoveredBy,
-    IReadOnlyList<OwnerGroup> NotCoveredBy)
+    IReadOnlyList<OwnerGroup> NotCoveredBy,
+    Category Category)
 {
     /// <summary>The first article published — "first reported by".</summary>
     public ArticleView First => Articles.MinBy(a => a.PublishedUtc)!;
@@ -33,6 +36,10 @@ public sealed class StoryListViewModel
     public required StoryView View { get; init; }
     public required IReadOnlyList<OwnerGroup> Owners { get; init; }
     public OwnerGroup? OwnerFilter { get; init; }
+    public Category? CategoryFilter { get; init; }
+    /// <summary>How many stories each category tab would show, for the current view and owner.</summary>
+    public IReadOnlyDictionary<Category, int> CategoryCounts { get; init; } = new Dictionary<Category, int>();
+    public int AllCount { get; init; }
     public bool Exclusive { get; init; }
     public int TotalArticles { get; init; }
     public DateTime? BuiltUtc { get; init; }
