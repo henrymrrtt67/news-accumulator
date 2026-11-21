@@ -47,7 +47,7 @@
             <div class="foot-end">
                 @if (Model.Articles.All(a => a.Source.Paywalled))
                 {
-                    <span class="paywall" title="Every outlet covering this story is paywalled"><partial name="_LockIcon" />All paywalled</span>
+                    <span class="paywall" title="Every outlet covering this story is subscription only"><partial name="_LockIcon" />All Subscriber Only</span>
                 }
                 <a class="compare" asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">Compare @Model.Articles.Count headlines →</a>
             </div>

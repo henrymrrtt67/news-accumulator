@@ -25,13 +25,13 @@
         <p class="paywall-summary small">
             @if (freeOutlets.Count == 0)
             {
-                <text>Every outlet covering this story is paywalled.</text>
+                <text>Every outlet covering this story is subscription only.</text>
             }
             else
             {
                 <text>Free to read at <strong>@string.Join(", ", freeOutlets)</strong>.</text>
             }
-            <span class="muted">Outlets marked <span class="paywall"><partial name="_LockIcon" />Paywall</span> need a subscription for most stories.</span>
+            <span class="muted">Outlets marked <span class="paywall"><partial name="_LockIcon" />Subscriber Only</span> need a subscription for most stories.</span>
         </p>
     }
     <partial name="_CoverageStrip" model="Model" />
