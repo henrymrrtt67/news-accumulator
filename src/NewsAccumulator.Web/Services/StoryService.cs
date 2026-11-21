@@ -104,20 +104,19 @@ public sealed class StoryService(
     {
         var query = Filter((await GetAsync(ct)).Stories, filter);
 
-        return filter.View switch
+        var (ordered, limit) = filter.View switch
         {
             // Top: stories carried by several owner groups, widest coverage first.
-            StoryView.Top when !filter.Exclusive => query
+            StoryView.Top when !filter.Exclusive => (query
                 .OrderByDescending(s => s.CoveredBy.Count)
                 .ThenByDescending(s => s.OutletCount)
-                .ThenByDescending(s => s.LatestUtc)
-                .Take(60)
-                .ToList(),
-            _ => query
-                .OrderByDescending(s => s.LatestUtc)
-                .Take(150)
-                .ToList(),
+                .ThenByDescending(s => s.LatestUtc), 60),
+            _ => (query.OrderByDescending(s => s.LatestUtc), 150),
         };
+
+        // Near me: stories closest to the reader move up, before the page-size limit so they aren't cut off.
+        IEnumerable<Story> result = filter.Near is { } near ? Proximity.Promote(ordered, near) : ordered;
+        return result.Take(limit).ToList();
     }
 
     /// <summary>Stories per category for the filter (its own category ignored), before the page-size limit.</summary>
