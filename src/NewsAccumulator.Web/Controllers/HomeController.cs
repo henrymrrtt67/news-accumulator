@@ -22,9 +22,14 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         if (ownerFilter is null) exclusive = false;
         var categoryFilter = Categoriser.FromSlug(category);
         var locationFilter = Locations.Normalise(location);
+        // Near me: no cookie yet → the page tries to detect the location on load; until it succeeds nothing is promoted.
+        var nearPreference = NearPreference.Parse(Request.Cookies[NearCookie]);
+        var near = nearPreference?.ActivePoint is { } point
+            ? Proximity.Locate(point, catalog.Value.EnabledSources)
+            : null;
 
         var snapshot = await stories.GetAsync(ct);
-        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter);
+        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near);
         var list = await stories.ListAsync(filter, ct);
         var counts = await stories.CountByCategoryAsync(filter, ct);
 
@@ -38,12 +43,62 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Search = search,
             LocationFilter = locationFilter,
             Locations = catalog.Value.ActiveLocationKeys.ToList(),
+            Near = near,
+            NearPreference = nearPreference,
+            Proximities = near is null ? new Dictionary<int, StoryProximity>() : list.ToDictionary(s => s.Id, s => Proximity.ForStory(s, near)),
+            NearOptions = catalog.Value.EnabledSources
+                .Where(s => s.Point is not null)
+                .GroupBy(s => s.Location)
+                .Select(g => (Name: $"{g.Key} ({string.Join("/", g.First().States)})", Value: g.First().Point!.ToValue()))
+                .OrderBy(o => o.Name)
+                .ToList(),
             CategoryCounts = counts,
             AllCount = counts.Values.Sum(),
             Exclusive = exclusive,
             TotalArticles = snapshot.ArticleCount,
             BuiltUtc = snapshot.BuiltUtc,
         });
+    }
+
+    /// <summary>Cookie holding the reader's near-me choice ("auto:lat:lon", "manual:lat:lon" or "off"). Only read by this site.</summary>
+    public const string NearCookie = "near";
+
+    /// <summary>
+    /// Updates "near me", then returns to the page the reader was on:
+    /// <list type="bullet">
+    /// <item>?at=lat:lon&amp;mode=auto: location detected by the browser on page load;</item>
+    /// <item>?at=lat:lon (mode=manual): an area the reader picked; detection won't override it;</item>
+    /// <item>?mode=off: the reader turned it off; detection won't turn it back on;</item>
+    /// <item>nothing (or an invalid point): forget the choice, so the next page load detects the location again.</item>
+    /// </list>
+    /// Points are rounded to ~10 km before they're stored, and live only in the reader's cookie:
+    /// nothing is logged or saved on the server.
+    /// </summary>
+    [HttpGet("near")]
+    public IActionResult Near(string? at, string? mode, string? returnUrl)
+    {
+        NearPreference? preference = mode == "off"
+            ? NearPreference.Off
+            : GeoPoint.Parse(at) is { } point
+                ? new NearPreference(mode == "auto" ? NearMode.Auto : NearMode.Manual, point.Rounded())
+                : null;
+
+        if (preference is null)
+        {
+            Response.Cookies.Delete(NearCookie);
+        }
+        else
+        {
+            Response.Cookies.Append(NearCookie, preference.ToValue(), new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = Request.IsHttps,
+                MaxAge = TimeSpan.FromDays(30),
+            });
+        }
+        return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
     }
 
     /// <summary>One story: every outlet's headline side by side, grouped by owner.</summary>
