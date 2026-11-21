@@ -32,7 +32,7 @@ public sealed class SourceCatalog
     /// The location check: every source must say where it is relevant. Nationwide sources list no states and use
     /// the Nationwide label; every other source names its area and lists valid state codes. Returns the problems found.
     /// </summary>
-    public IReadOnlyList<string> Validate()
+    public IReadOnlyList<string> Validate(int? retentionHours = null)
     {
         var errors = new List<string>();
         foreach (var s in Sources)
@@ -48,6 +48,10 @@ public sealed class SourceCatalog
                 errors.Add($"{name}: Location is '{s.Location}' but no States are listed. List its States, or set Location to '{Locations.Nationwide}'.");
             if (!s.IsNationwide && s.Location == Locations.Nationwide)
                 errors.Add($"{name}: Location is '{Locations.Nationwide}' but States are listed. Remove the States, or name the area it serves.");
+            if (s.WindowHours is <= 0)
+                errors.Add($"{name}: WindowHours must be positive.");
+            if (s.WindowHours > retentionHours)
+                errors.Add($"{name}: WindowHours ({s.WindowHours}) is longer than articles are kept ({retentionHours} hours, Polling:RetentionDays).");
             if (s.Latitude.HasValue != s.Longitude.HasValue)
                 errors.Add($"{name}: give both Latitude and Longitude, or neither.");
             if (s.Point is not null && s.IsNationwide)
@@ -117,6 +121,12 @@ public sealed class SourceDefinition
     public string FeedUrl { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public string? Note { get; set; }
+
+    /// <summary>
+    /// How long this outlet's articles stay on the site, if not the default (Stories:WindowHours). Used for slow
+    /// outlets that publish a few pieces a week, so their stories don't vanish within a day or two.
+    /// </summary>
+    public int? WindowHours { get; set; }
 
     /// <summary>Most of the outlet's stories need a subscription (checked against the publisher's own isAccessibleForFree markup).</summary>
     public bool Paywalled { get; set; }
