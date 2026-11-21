@@ -1,0 +1,10 @@
+@model Story
+@* One segment per active owner group: filled if that group covered the story. *@
+<div class="coverage" role="img"
+     aria-label="Covered by @string.Join(", ", Model.CoveredBy.Select(o => o.Name)). Not covered by @(Model.NotCoveredBy.Count == 0 ? "anyone else" : string.Join(", ", Model.NotCoveredBy.Select(o => o.Name)))">
+    @foreach (var owner in Model.CoveredBy.Concat(Model.NotCoveredBy))
+    {
+        var covered = Model.CoveredBy.Contains(owner);
+        <span class="seg @(covered ? "on" : "off")" style="--c:@owner.Colour" title="@owner.Name: @(covered ? "covered" : "not covered")"></span>
+    }
+</div>

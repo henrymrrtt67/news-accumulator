@@ -1,0 +1,22 @@
+﻿@model ErrorViewModel
+@{
+    var code = ViewData["StatusCode"] as int?;
+    ViewData["Title"] = code == 404 ? "Not found" : "Error";
+}
+
+<div class="empty">
+    @if (code == 404)
+    {
+        <h1>Page not found</h1>
+        <p>That story may have dropped out of the 48-hour window. <a asp-controller="Home" asp-action="Index">Back to all stories</a>.</p>
+    }
+    else
+    {
+        <h1>Something went wrong</h1>
+        <p>Please try again shortly. <a asp-controller="Home" asp-action="Index">Back to all stories</a>.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="muted small">Request ID: <code>@Model.RequestId</code></p>
+        }
+    }
+</div>

@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "About";
+}
+
+<article class="prose">
+    <h1>How this works</h1>
+
+    <p>
+        Australia has one of the most concentrated media markets in the world: a handful of companies own most of
+        what Australians read. News Accumulator reads public RSS feeds from outlets across those owners, groups
+        articles about the same event into a single <em>story</em>, and shows which ownership groups covered it.
+    </p>
+
+    <h2>Grouping articles into stories</h2>
+    <p>
+        Headlines and snippets are broken into words, and rare words (names, places) count for much more than common ones.
+        Two articles from within 36 hours of each other that share enough distinctive words are treated as the same story.
+        It's automatic, so it sometimes splits one story in two or groups two similar ones together.
+    </p>
+
+    <h2>What we show and don't show</h2>
+    <ul>
+        <li>Only the headline, a short excerpt from the publisher's own feed, and a link to the original article.</li>
+        <li>No full articles, no copied images, and no getting around paywalls.</li>
+        <li>Articles older than 14 days are deleted.</li>
+    </ul>
+
+    <h2>Gaps</h2>
+    <p>
+        Some publishers, including all News Corp Australia mastheads, block automated feed readers, so their coverage
+        doesn't appear here. The <a asp-controller="Sources" asp-action="Index">Who owns what</a> page lists every
+        source and its current status.
+    </p>
+</article>

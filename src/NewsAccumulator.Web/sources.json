@@ -1,0 +1,50 @@
+{
+  "SourceCatalog": {
+    "Owners": [
+      { "Key": "abc",          "Name": "ABC",                         "Kind": "Public broadcaster",  "Colour": "#d9480f", "Description": "Australian Broadcasting Corporation. Government funded, independent statutory body." },
+      { "Key": "sbs",          "Name": "SBS",                         "Kind": "Public broadcaster",  "Colour": "#c2255c", "Description": "Special Broadcasting Service. Government funded, multicultural remit." },
+      { "Key": "nine",         "Name": "Nine Entertainment",          "Kind": "Commercial",          "Colour": "#1971c2", "Description": "Owns The Sydney Morning Herald, The Age, Brisbane Times, WAtoday, AFR and Channel 9." },
+      { "Key": "newscorp",     "Name": "News Corp Australia",         "Kind": "Commercial",          "Colour": "#495057", "Description": "Owns The Australian, news.com.au, Sky News Australia and most capital-city tabloids." },
+      { "Key": "seven",        "Name": "Seven West Media",            "Kind": "Commercial",          "Colour": "#e03131", "Description": "Owns Channel 7 / 7NEWS, The West Australian and PerthNow." },
+      { "Key": "acm",          "Name": "Australian Community Media",  "Kind": "Commercial",          "Colour": "#5f3dc4", "Description": "Owns The Canberra Times and many regional mastheads." },
+      { "Key": "guardian",     "Name": "Guardian Media Group",        "Kind": "Trust-owned",         "Colour": "#0b7285", "Description": "Owned by the Scott Trust. Publishes Guardian Australia." },
+      { "Key": "conversation", "Name": "The Conversation",            "Kind": "Not-for-profit",      "Colour": "#2b8a3e", "Description": "Academic-written journalism, published under Creative Commons." },
+      { "Key": "independent",  "Name": "Independent",                 "Kind": "Independent",         "Colour": "#e8590c", "Description": "Smaller independently owned outlets." }
+    ],
+    "Sources": [
+      { "Id": "abc-top",           "Name": "ABC News — Top Stories", "Owner": "abc",          "Region": "National", "FeedUrl": "https://www.abc.net.au/news/feed/45910/rss.xml" },
+      { "Id": "abc-justin",        "Name": "ABC News — Just In",     "Owner": "abc",          "Region": "National", "FeedUrl": "https://www.abc.net.au/news/feed/51120/rss.xml" },
+      { "Id": "abc-business",      "Name": "ABC News — Business",    "Owner": "abc",          "Region": "National", "FeedUrl": "https://www.abc.net.au/news/feed/51892/rss.xml" },
+      { "Id": "sbs-top",           "Name": "SBS News",               "Owner": "sbs",          "Region": "National", "FeedUrl": "https://www.sbs.com.au/news/feed" },
+      { "Id": "sbs-australia",     "Name": "SBS News — Australia",   "Owner": "sbs",          "Region": "National", "FeedUrl": "https://www.sbs.com.au/news/topic/australia/feed" },
+
+      { "Id": "smh",               "Name": "The Sydney Morning Herald", "Owner": "nine",      "Region": "NSW",      "FeedUrl": "https://www.smh.com.au/rss/feed.xml" },
+      { "Id": "the-age",           "Name": "The Age",                "Owner": "nine",         "Region": "VIC",      "FeedUrl": "https://www.theage.com.au/rss/feed.xml" },
+      { "Id": "brisbane-times",    "Name": "Brisbane Times",         "Owner": "nine",         "Region": "QLD",      "FeedUrl": "https://www.brisbanetimes.com.au/rss/feed.xml" },
+      { "Id": "watoday",           "Name": "WAtoday",                "Owner": "nine",         "Region": "WA",       "FeedUrl": "https://www.watoday.com.au/rss/feed.xml" },
+      { "Id": "afr",               "Name": "Australian Financial Review", "Owner": "nine",    "Region": "National", "FeedUrl": "https://www.afr.com/rss/feed.xml" },
+
+      { "Id": "7news",             "Name": "7NEWS",                  "Owner": "seven",        "Region": "National", "FeedUrl": "https://7news.com.au/rss" },
+      { "Id": "the-west",          "Name": "The West Australian",    "Owner": "seven",        "Region": "WA",       "FeedUrl": "https://thewest.com.au/rss" },
+      { "Id": "perthnow",          "Name": "PerthNow",               "Owner": "seven",        "Region": "WA",       "FeedUrl": "https://www.perthnow.com.au/rss" },
+
+      { "Id": "canberra-times",    "Name": "The Canberra Times",     "Owner": "acm",          "Region": "ACT",      "FeedUrl": "https://www.canberratimes.com.au/rss.xml" },
+      { "Id": "newcastle-herald",  "Name": "Newcastle Herald",       "Owner": "acm",          "Region": "NSW",      "FeedUrl": "https://www.newcastleherald.com.au/rss.xml" },
+      { "Id": "illawarra-mercury", "Name": "Illawarra Mercury",      "Owner": "acm",          "Region": "NSW",      "FeedUrl": "https://www.illawarramercury.com.au/rss.xml" },
+      { "Id": "the-examiner",      "Name": "The Examiner",           "Owner": "acm",          "Region": "TAS",      "FeedUrl": "https://www.examiner.com.au/rss.xml" },
+
+      { "Id": "guardian-au",       "Name": "Guardian Australia",     "Owner": "guardian",     "Region": "National", "FeedUrl": "https://www.theguardian.com/australia-news/rss" },
+      { "Id": "conversation-au",   "Name": "The Conversation AU",    "Owner": "conversation", "Region": "National", "FeedUrl": "https://theconversation.com/au/articles.atom" },
+
+      { "Id": "crikey",            "Name": "Crikey",                 "Owner": "independent",  "Region": "National", "FeedUrl": "https://www.crikey.com.au/feed/" },
+      { "Id": "the-mandarin",      "Name": "The Mandarin",           "Owner": "independent",  "Region": "National", "FeedUrl": "https://www.themandarin.com.au/feed/" },
+      { "Id": "innovationaus",     "Name": "InnovationAus",          "Owner": "independent",  "Region": "National", "FeedUrl": "https://www.innovationaus.com/feed/" },
+      { "Id": "reneweconomy",      "Name": "RenewEconomy",           "Owner": "independent",  "Region": "National", "FeedUrl": "https://reneweconomy.com.au/feed/" },
+      { "Id": "riotact",           "Name": "Region Canberra (RiotACT)", "Owner": "independent", "Region": "ACT",    "FeedUrl": "https://the-riotact.com/feed" },
+
+      { "Id": "news-com-au",       "Name": "news.com.au",            "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.news.com.au/feed/",          "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403). Needs a licensing arrangement or an aggregator API." },
+      { "Id": "the-australian",    "Name": "The Australian",         "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.theaustralian.com.au/feed/", "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." },
+      { "Id": "sky-news-au",       "Name": "Sky News Australia",     "Owner": "newscorp",     "Region": "National", "FeedUrl": "https://www.skynews.com.au/rss",         "Enabled": false, "Note": "Feed endpoint returns an empty document." }
+    ]
+  }
+}

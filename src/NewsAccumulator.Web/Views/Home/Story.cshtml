@@ -1,0 +1,54 @@
+@model Story
+@{
+    ViewData["Title"] = Model.Lead.Title;
+    var byOwner = Model.Articles
+        .GroupBy(a => a.Owner)
+        .OrderBy(g => g.Min(a => a.PublishedUtc))
+        .ToList();
+}
+
+<p class="crumb"><a asp-action="Index">← All stories</a></p>
+
+<header class="story-header">
+    <h1>@Model.Lead.Title</h1>
+    <p class="muted">
+        @Display.Plural(Model.Articles.Count, "article") from @Display.Plural(Model.OutletCount, "outlet")
+        across @Display.Plural(Model.CoveredBy.Count, "owner group").
+        First reported by <strong>@Model.First.Source.Name</strong>
+        <time datetime="@Display.Iso(Model.First.PublishedUtc)">@Display.Local(Model.First.PublishedUtc)</time>.
+    </p>
+    <partial name="_CoverageStrip" model="Model" />
+    @if (Model.NotCoveredBy.Count > 0)
+    {
+        <p class="not-covered">
+            <span class="muted">Not seen from:</span>
+            @foreach (var o in Model.NotCoveredBy)
+            {
+                <partial name="_OwnerChip" model="o" />
+            }
+        </p>
+    }
+</header>
+
+<div class="owner-columns">
+    @foreach (var group in byOwner)
+    {
+        <section class="owner-col" style="--c:@group.Key.Colour">
+            <h2><partial name="_OwnerChip" model="group.Key" /> <span class="muted small">@group.Key.Kind</span></h2>
+            @foreach (var a in group.OrderBy(a => a.PublishedUtc))
+            {
+                <article class="headline">
+                    <div class="headline-meta">
+                        <span class="source">@a.Source.Name</span>
+                        <time datetime="@Display.Iso(a.PublishedUtc)" title="@Display.Local(a.PublishedUtc)">@Display.Ago(a.PublishedUtc)</time>
+                    </div>
+                    <h3><a href="@a.Url" target="_blank" rel="noopener">@a.Title</a></h3>
+                    @if (!string.IsNullOrEmpty(a.Summary))
+                    {
+                        <p>@a.Summary</p>
+                    }
+                </article>
+            }
+        </section>
+    }
+</div>

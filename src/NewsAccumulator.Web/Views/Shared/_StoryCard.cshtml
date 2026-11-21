@@ -1,0 +1,42 @@
+@model Story
+<article class="story">
+    <div class="story-meta">
+        <span>@Display.Plural(Model.OutletCount, "outlet") · @Display.Plural(Model.CoveredBy.Count, "owner")</span>
+        <time datetime="@Display.Iso(Model.LatestUtc)" title="@Display.Local(Model.LatestUtc)">@Display.Ago(Model.LatestUtc)</time>
+    </div>
+
+    <h2 class="story-title">
+        @if (Model.Articles.Count > 1)
+        {
+            <a asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">@Model.Lead.Title</a>
+        }
+        else
+        {
+            <a href="@Model.Lead.Url" target="_blank" rel="noopener">@Model.Lead.Title</a>
+        }
+    </h2>
+
+    @if (!string.IsNullOrEmpty(Model.Lead.Summary))
+    {
+        <p class="story-summary">@Model.Lead.Summary</p>
+    }
+
+    <partial name="_CoverageStrip" model="Model" />
+
+    <div class="story-foot">
+        <div class="chips">
+            @foreach (var owner in Model.CoveredBy)
+            {
+                <partial name="_OwnerChip" model="owner" />
+            }
+        </div>
+        @if (Model.Articles.Count > 1)
+        {
+            <a class="compare" asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">Compare @Model.Articles.Count headlines →</a>
+        }
+        else
+        {
+            <span class="muted small">@Model.Lead.Source.Name</span>
+        }
+    </div>
+</article>

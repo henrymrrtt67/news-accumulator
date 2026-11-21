@@ -1,0 +1,77 @@
+﻿@model StoryListViewModel
+@{
+    ViewData["Title"] = Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
+    var view = Model.View == StoryView.Latest ? "latest" : "top";
+}
+
+<section class="intro">
+    <h1>Australian news, by who's telling it</h1>
+    <p class="lede">
+        Every story grouped across outlets and tagged by the company that owns them,
+        so you can see who's covering what and who isn't.
+    </p>
+</section>
+
+<div class="toolbar">
+    <div class="tabs" role="tablist">
+        <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key">Widely covered</a>
+        <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key">Latest</a>
+        @if (Model.OwnerFilter is not null)
+        {
+            <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true">Only in @Model.OwnerFilter.Name</a>
+        }
+    </div>
+
+    <form method="get" class="owner-filter">
+        <input type="hidden" name="view" value="@view" />
+        <label for="owner">Owner</label>
+        <select id="owner" name="owner" onchange="this.form.submit()">
+            <option value="">All owners</option>
+            @foreach (var o in Model.Owners)
+            {
+                <option value="@o.Key" selected="@(Model.OwnerFilter?.Key == o.Key)">@o.Name</option>
+            }
+        </select>
+        <noscript><button type="submit">Filter</button></noscript>
+    </form>
+</div>
+
+<div class="legend" aria-label="Owner colours">
+    @foreach (var o in Model.Owners)
+    {
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key">
+            <partial name="_OwnerChip" model="o" />
+        </a>
+    }
+</div>
+
+@if (Model.TotalArticles == 0)
+{
+    <div class="empty">
+        <h2>Fetching the first round of feeds…</h2>
+        <p>This takes about 20 seconds on first start. Refresh the page shortly.</p>
+    </div>
+}
+else if (Model.Stories.Count == 0)
+{
+    <div class="empty">
+        <h2>No stories match</h2>
+        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a> or another owner.</p>
+    </div>
+}
+else
+{
+    <p class="muted small status-line">
+        @Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours
+        @if (Model.BuiltUtc is { } built) { <text>· updated @Display.Ago(built)</text> }
+    </p>
+    <div class="stories">
+        @foreach (var story in Model.Stories)
+        {
+            <partial name="_StoryCard" model="story" />
+        }
+    </div>
+}

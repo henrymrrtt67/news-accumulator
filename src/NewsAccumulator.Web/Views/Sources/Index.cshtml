@@ -1,0 +1,77 @@
+@model SourcesViewModel
+@{
+    ViewData["Title"] = "Who owns what";
+    var maxCount = Math.Max(1, Model.Owners.Max(o => o.ArticleCount));
+}
+
+<section class="intro">
+    <h1>Who owns what</h1>
+    <p class="lede">
+        Every feed we read, grouped by the company that owns it, with how much each group published in the last
+        @Model.WindowHours hours (@Model.TotalArticles articles in total).
+    </p>
+    <p class="muted small">
+        Counts show what each feed exposes, not each company's total output. Some feeds list their last 100 articles,
+        others only 20.
+    </p>
+</section>
+
+<div class="owners">
+    @foreach (var o in Model.Owners)
+    {
+        var share = Model.TotalArticles == 0 ? 0 : 100.0 * o.ArticleCount / Model.TotalArticles;
+        <section class="owner-card" style="--c:@o.Owner.Colour">
+            <header>
+                <h2><partial name="_OwnerChip" model="o.Owner" /></h2>
+                <span class="muted small">@o.Owner.Kind</span>
+            </header>
+            <p class="muted small">@o.Owner.Description</p>
+
+            <div class="share" aria-label="@o.ArticleCount articles, @share.ToString("0")% of the total">
+                <div class="share-bar"><span style="width:@((100.0 * o.ArticleCount / maxCount).ToString("0.#"))%"></span></div>
+                <span class="share-num">@o.ArticleCount <span class="muted">· @share.ToString("0")%</span></span>
+            </div>
+            <p class="small"><a asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Owner.Key">@Display.Plural(o.StoryCount, "story") →</a></p>
+
+            <table class="feeds">
+                <thead><tr><th>Outlet</th><th>Region</th><th class="num">Articles</th><th>Feed</th></tr></thead>
+                <tbody>
+                @foreach (var s in o.Sources)
+                {
+                    <tr class="@(s.Source.Enabled ? "" : "disabled")">
+                        <td>@s.Source.Name</td>
+                        <td>@s.Source.Region</td>
+                        <td class="num">@s.ArticleCount</td>
+                        <td>
+                            @if (!s.Source.Enabled)
+                            {
+                                <span class="badge bad" title="@s.Source.Note">Unavailable</span>
+                            }
+                            else if (s.Status is null)
+                            {
+                                <span class="badge">Pending</span>
+                            }
+                            else if (s.Status.LastError is not null && s.Status.LastItemCount == 0)
+                            {
+                                <span class="badge bad" title="@s.Status.LastError">Failing</span>
+                            }
+                            else if (s.Status.LastError is not null)
+                            {
+                                <span class="badge warn" title="@s.Status.LastError">Stale</span>
+                            }
+                            else
+                            {
+                                <span class="badge ok" title="Last fetched @(s.Status.LastSuccessUtc is { } t ? Display.Local(t) : "")">OK</span>
+                            }
+                        </td>
+                    </tr>
+                    @if (!s.Source.Enabled && s.Source.Note is not null)
+                    {
+                        <tr class="note-row"><td colspan="4">@s.Source.Note</td></tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>

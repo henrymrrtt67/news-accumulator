@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NewsAccumulator.Web/NewsAccumulator.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NewsAccumulator.Tests/NewsAccumulator.Tests.csproj" />
+  </Folder>
+</Solution>

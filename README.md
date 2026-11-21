@@ -1,0 +1,83 @@
+# News Accumulator
+
+An Australian news aggregator that groups articles about the same event across outlets and tags each one by
+**who owns the outlet**. For every story you can see which media groups covered it, and which didn't.
+
+Proof of concept, built with ASP.NET Core MVC (.NET 10), EF Core + SQLite, and public RSS/Atom feeds.
+
+## Running it
+
+```powershell
+cd src/NewsAccumulator.Web
+dotnet run
+```
+
+Open http://localhost:5062. On first start the app polls every feed (about 20 seconds), then polls again every
+15 minutes. The database is created at `src/NewsAccumulator.Web/db/news.db`. Delete that folder to start fresh.
+
+Tests:
+
+```powershell
+dotnet test
+```
+
+Docker:
+
+```powershell
+docker build -t news-accumulator .
+docker run -p 8080:8080 -v news-db:/app/db news-accumulator
+```
+
+## How it fits together
+
+| Piece | File | What it does |
+|---|---|---|
+| Source catalogue | `sources.json` | Owner groups (name, type, colour) and the feeds belonging to each |
+| Feed parser | `Services/FeedParser.cs` | Tolerant RSS 2.0 / RSS 1.0 / Atom parser; handles AU time zones and wrong weekdays |
+| Poller | `Services/FeedPollingService.cs` | Background service: fetches feeds in parallel, stores new articles, prunes after 14 days |
+| Clusterer | `Services/StoryClusterer.cs` | Groups articles into stories (see below) |
+| Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
+| Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/about` |
+
+Settings (`appsettings.json`): `Polling:IntervalMinutes`, `Polling:RetentionDays`, `Stories:WindowHours`.
+
+### Adding a source
+
+Add an entry to `sources.json` with an `Owner` key from the `Owners` list and restart. To keep a source visible
+on the ownership page without polling it, set `"Enabled": false` and a `"Note"`.
+
+### How stories are grouped
+
+Two articles are treated as the same story when, within 36 hours of each other, their headlines share at least
+two distinctive terms (rarity is measured with IDF across the current window) and those terms make up at least
+a third of the shorter headline. Frequently recurring word pairs ("Black Friday", "AFLW preliminary final")
+count as a single term, and dates are ignored. Matches are merged strongest first, and two groups only merge
+if at least half of their members match each other directly (average linkage). This stops A~B~C chains
+joining unrelated stories A and C.
+
+## Current state (first live run, 21 Nov 2026)
+
+- **24 feeds, 8 owner groups, all polling successfully.** About 625 articles in a 48-hour window.
+- **News Corp Australia is missing.** news.com.au, The Australian, Sky News and the capital-city tabloids all
+  block automated feed readers (HTTP 403 or an empty feed). They're listed as disabled so the gap is visible.
+  Covering them would need a licensing arrangement or a commercial news API.
+- **No feeds found** for 9News, The New Daily or The Saturday Paper.
+
+### Known limitations
+
+- **Grouping errors.** Generic crime phrasing can merge unrelated incidents (e.g. two different shopping-centre
+  stabbings, or two "teenage boy charged" stories), and the same event is sometimes split into two stories.
+  The next step up is sentence embeddings for headline similarity, used together with the current rules.
+- **Syndication inflates outlet counts.** Nine's SMH, The Age, Brisbane Times and WAtoday often run the same
+  article, and so do The West and PerthNow. Ownership-group counts are unaffected.
+- **Share-of-coverage figures reflect feed size.** Seven West's feeds list 100 items and Nine's list 20, so raw
+  article counts favour Seven West.
+- **Removed articles aren't detected.** If a publisher pulls a story (e.g. for a suppression order), it stays
+  here until it ages out. Before launch this needs a takedown process, or a re-check of each article's URL.
+- Schema is created with `EnsureCreated()`. Switch to EF Core migrations before changing the model.
+
+## Legal approach
+
+Only headlines, short excerpts from the publisher's own feed and links back are shown. No full text and no
+copied images. See the earlier notes on Australian copyright (fair dealing), defamation and suppression orders
+before adding comments, images or summaries.
