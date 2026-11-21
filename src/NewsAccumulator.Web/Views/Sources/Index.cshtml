@@ -14,6 +14,10 @@
         Counts show what each feed exposes, not each company's total output. Some feeds list their last 100 articles,
         others only 20.
     </p>
+    <p class="muted small">
+        <span class="paywall"><partial name="_LockIcon" />Paywall</span> marks outlets where most stories need a subscription,
+        based on the publishers' own markup. Headlines and summaries here are always free; the paywall applies when you click through.
+    </p>
 </section>
 
 <div class="owners">
@@ -39,7 +43,7 @@
                 @foreach (var s in o.Sources)
                 {
                     <tr class="@(s.Source.Enabled ? "" : "disabled")">
-                        <td>@s.Source.Name</td>
+                        <td>@s.Source.Name <partial name="_Paywall" model="s.Source" /></td>
                         <td>@s.Source.Region</td>
                         <td class="num">@s.ArticleCount</td>
                         <td>

@@ -5,6 +5,8 @@
         .GroupBy(a => a.Owner)
         .OrderBy(g => g.Min(a => a.PublishedUtc))
         .ToList();
+    var outlets = Model.Articles.Select(a => a.Source).DistinctBy(s => s.Id).ToList();
+    var freeOutlets = outlets.Where(s => !s.Paywalled).Select(s => s.Name).ToList();
 }
 
 <p class="crumb"><a asp-action="Index">← All stories</a></p>
@@ -18,6 +20,20 @@
         First reported by <strong>@Model.First.Source.Name</strong>
         <time datetime="@Display.Iso(Model.First.PublishedUtc)">@Display.Local(Model.First.PublishedUtc)</time>.
     </p>
+    @if (freeOutlets.Count < outlets.Count)
+    {
+        <p class="paywall-summary small">
+            @if (freeOutlets.Count == 0)
+            {
+                <text>Every outlet covering this story is paywalled.</text>
+            }
+            else
+            {
+                <text>Free to read at <strong>@string.Join(", ", freeOutlets)</strong>.</text>
+            }
+            <span class="muted">Outlets marked <span class="paywall"><partial name="_LockIcon" />Paywall</span> need a subscription for most stories.</span>
+        </p>
+    }
     <partial name="_CoverageStrip" model="Model" />
     @if (Model.NotCoveredBy.Count > 0)
     {
@@ -40,7 +56,7 @@
             {
                 <article class="headline">
                     <div class="headline-meta">
-                        <span class="source">@a.Source.Name</span>
+                        <span class="source">@a.Source.Name <partial name="_Paywall" model="a.Source" /></span>
                         <time datetime="@Display.Iso(a.PublishedUtc)" title="@Display.Local(a.PublishedUtc)">@Display.Ago(a.PublishedUtc)</time>
                     </div>
                     <h3><a href="@a.Url" target="_blank" rel="noopener">@a.Title</a></h3>

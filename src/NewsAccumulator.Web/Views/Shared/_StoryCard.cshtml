@@ -44,11 +44,17 @@
         </div>
         @if (Model.Articles.Count > 1)
         {
-            <a class="compare" asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">Compare @Model.Articles.Count headlines →</a>
+            <div class="foot-end">
+                @if (Model.Articles.All(a => a.Source.Paywalled))
+                {
+                    <span class="paywall" title="Every outlet covering this story is paywalled"><partial name="_LockIcon" />All paywalled</span>
+                }
+                <a class="compare" asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">Compare @Model.Articles.Count headlines →</a>
+            </div>
         }
         else
         {
-            <span class="muted small">@Model.Lead.Source.Name</span>
+            <span class="muted small">@Model.Lead.Source.Name <partial name="_Paywall" model="Model.Lead.Source" /></span>
         }
     </div>
 </article>

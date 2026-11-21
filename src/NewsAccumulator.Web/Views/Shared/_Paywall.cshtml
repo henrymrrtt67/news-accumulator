@@ -1,0 +1,7 @@
+@model SourceDefinition
+@if (Model.Paywalled)
+{
+    <span class="paywall" title="@Model.Name is paywalled: most stories need a subscription">
+        <partial name="_LockIcon" />Paywall
+    </span>
+}
