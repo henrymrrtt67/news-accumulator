@@ -182,11 +182,11 @@ else
     <p class="muted small status-line">
         @if (q is not null)
         {
-            <text>@Display.Plural(Model.Stories.Count, "story") with a headline matching “@q” · searched @Model.TotalArticles articles from the last 48 hours</text>
+            <text>@Display.Plural(Model.Stories.Count, "story") with a headline matching “@q” · searched @Model.TotalArticles articles from the last 48 hours (7 days for slower outlets)</text>
         }
         else
         {
-            <text>@Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours</text>
+            <text>@Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours (7 days for slower outlets)</text>
         }
         @if (Model.BuiltUtc is { } built) { <text>· updated @Display.Ago(built)</text> }
     </p>

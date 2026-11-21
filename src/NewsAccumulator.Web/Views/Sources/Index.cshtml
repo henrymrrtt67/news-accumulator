@@ -8,7 +8,8 @@
     <h1>Who owns what</h1>
     <p class="lede">
         Every feed we read, grouped by the company that owns it, with how much each group published in the last
-        @Model.WindowHours hours (@Model.TotalArticles articles in total).
+        @Model.WindowHours hours (@Model.TotalArticles articles in total). Outlets that publish only a few pieces a week
+        are kept for longer, as marked below, so their stories don't disappear within a day.
     </p>
     <p class="muted small">
         Counts show what each feed exposes, not each company's total output. Some feeds list their last 100 articles,
@@ -45,7 +46,7 @@
                     <tr class="@(s.Source.Enabled ? "" : "disabled")">
                         <td>@s.Source.Name <partial name="_Paywall" model="s.Source" /></td>
                         <td>@s.Source.Location @if (!s.Source.IsNationwide) { <span class="muted small">· @string.Join("/", s.Source.States)</span> }</td>
-                        <td class="num">@s.ArticleCount</td>
+                        <td class="num">@s.ArticleCount @if (s.Source.WindowHours is { } wh) { <span class="window muted small" title="Kept on the site for @(wh % 24 == 0 ? $"{wh / 24} days" : $"{wh} hours") because it publishes slowly">· @(wh % 24 == 0 ? $"{wh / 24}d" : $"{wh}h")</span> }</td>
                         <td>
                             @if (!s.Source.Enabled)
                             {
