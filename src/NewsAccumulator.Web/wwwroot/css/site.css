@@ -125,6 +125,12 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 .story-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .compare { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.foot-end { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+/* Paywall marker: amber outline pill with a padlock. */
+.paywall { display: inline-flex; align-items: center; gap: 3px; font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--warn); border: 1px solid currentColor; border-radius: 99px; padding: 0 6px 0 5px; line-height: 16px; white-space: nowrap; vertical-align: 1px; }
+.paywall svg { flex: none; }
+.paywall-summary { margin: 6px 0 0; }
+.paywall-summary .muted { display: block; margin-top: 2px; }
 
 .empty { text-align: center; padding: 64px 16px; }
 .empty h1, .empty h2 { margin-bottom: 8px; }
