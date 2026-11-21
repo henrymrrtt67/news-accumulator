@@ -1,8 +1,13 @@
 ﻿@model StoryListViewModel
 @{
-    ViewData["Title"] = Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
+    var q = Model.Search?.Query;
+    ViewData["Title"] = q is not null
+        ? $"Search: {q}"
+        : Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
+    ViewData["Search"] = Model.Search; // read by _StoryCard to highlight matches
     var view = Model.View == StoryView.Latest ? "latest" : "top";
     var categorySlug = Model.CategoryFilter is { } cf ? Categoriser.Slug(cf) : null;
+    var exclusive = Model.Exclusive ? "true" : null;
 }
 
 <section class="intro">
@@ -11,24 +16,38 @@
         Every story grouped across outlets and tagged by the company that owns them,
         so you can see who's covering what and who isn't.
     </p>
+
+    <form method="get" asp-action="Index" class="search" role="search">
+        <label for="q" class="visually-hidden">Search headlines</label>
+        <input id="q" name="q" type="search" value="@q" maxlength="@HeadlineSearch.MaxQueryLength"
+               placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
+        @if (Model.OwnerFilter is not null) { <input type="hidden" name="owner" value="@Model.OwnerFilter.Key" /> }
+        @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
+        <button type="submit">Search</button>
+        @if (q is not null)
+        {
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Clear</a>
+        }
+    </form>
 </section>
 
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug">Latest</a>
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">Latest</a>
         @if (Model.OwnerFilter is not null)
         {
             <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug">Only in @Model.OwnerFilter.Name</a>
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
         }
     </div>
 
     <form method="get" class="owner-filter">
         <input type="hidden" name="view" value="@view" />
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
+        @if (q is not null) { <input type="hidden" name="q" value="@q" /> }
         <label for="owner">Owner</label>
         <select id="owner" name="owner" onchange="this.form.submit()">
             <option value="">All owners</option>
@@ -43,11 +62,11 @@
 
 <nav class="categories" aria-label="Categories">
     <a class="cat @(Model.CategoryFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@(Model.Exclusive ? "true" : null)">All <span class="count">@Model.AllCount</span></a>
+       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q">All <span class="count">@Model.AllCount</span></a>
     @foreach (var c in Enum.GetValues<Category>())
     {
         <a class="cat @(Model.CategoryFilter == c ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@(Model.Exclusive ? "true" : null)"
+           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q"
            asp-route-category="@Categoriser.Slug(c)">@Categoriser.DisplayName(c) <span class="count">@Model.CategoryCounts.GetValueOrDefault(c)</span></a>
     }
 </nav>
@@ -55,7 +74,7 @@
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug">
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -68,6 +87,20 @@
         <p>This takes about 20 seconds on first start. Refresh the page shortly.</p>
     </div>
 }
+else if (Model.Stories.Count == 0 && q is not null)
+{
+    <div class="empty">
+        <h2>No headlines match “@q”</h2>
+        <p>
+            Every word has to appear in the same headline. Try fewer words,
+            @if (Model.View == StoryView.Top)
+            {
+                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
+            }
+            or <a asp-action="Index" asp-route-q="@q">search every owner and category</a>.
+        </p>
+    </div>
+}
 else if (Model.Stories.Count == 0)
 {
     <div class="empty">
@@ -78,7 +111,14 @@ else if (Model.Stories.Count == 0)
 else
 {
     <p class="muted small status-line">
-        @Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours
+        @if (q is not null)
+        {
+            <text>@Display.Plural(Model.Stories.Count, "story") with a headline matching “@q” · searched @Model.TotalArticles articles from the last 48 hours</text>
+        }
+        else
+        {
+            <text>@Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours</text>
+        }
         @if (Model.BuiltUtc is { } built) { <text>· updated @Display.Ago(built)</text> }
     </p>
     <div class="stories">

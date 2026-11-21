@@ -1,4 +1,12 @@
 @model Story
+@{
+    // While searching, show the headline that matched (the lead if it did) with the matches marked.
+    var search = ViewData["Search"] as HeadlineSearch;
+    var shown = search is null || search.Matches(Model.Lead.Title)
+        ? Model.Lead
+        : Model.Articles.FirstOrDefault(a => search.Matches(a.Title)) ?? Model.Lead;
+    var title = search is null ? (object)shown.Title : Html.Raw(search.Highlight(shown.Title));
+}
 <article class="story">
     <div class="story-meta">
         <span><a class="cat-label cat-@Categoriser.Slug(Model.Category)" asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-category="@Categoriser.Slug(Model.Category)">@Categoriser.DisplayName(Model.Category)</a> · @Display.Plural(Model.OutletCount, "outlet") · @Display.Plural(Model.CoveredBy.Count, "owner")</span>
@@ -8,13 +16,17 @@
     <h2 class="story-title">
         @if (Model.Articles.Count > 1)
         {
-            <a asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">@Model.Lead.Title</a>
+            <a asp-controller="Home" asp-action="Story" asp-route-id="@Model.Id">@title</a>
         }
         else
         {
-            <a href="@Model.Lead.Url" target="_blank" rel="noopener">@Model.Lead.Title</a>
+            <a href="@Model.Lead.Url" target="_blank" rel="noopener">@title</a>
         }
     </h2>
+    @if (shown != Model.Lead)
+    {
+        <p class="muted small matched-from">Headline from @shown.Source.Name</p>
+    }
 
     @if (!string.IsNullOrEmpty(Model.Lead.Summary))
     {

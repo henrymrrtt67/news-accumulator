@@ -37,6 +37,7 @@ public sealed class StoryListViewModel
     public required IReadOnlyList<OwnerGroup> Owners { get; init; }
     public OwnerGroup? OwnerFilter { get; init; }
     public Category? CategoryFilter { get; init; }
+    public HeadlineSearch? Search { get; init; }
     /// <summary>How many stories each category tab would show, for the current view and owner.</summary>
     public IReadOnlyDictionary<Category, int> CategoryCounts { get; init; } = new Dictionary<Category, int>();
     public int AllCount { get; init; }
