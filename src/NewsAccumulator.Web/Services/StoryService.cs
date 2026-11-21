@@ -59,7 +59,8 @@ public sealed class StoryService(
             .Select(a => (a, src: cat.FindSource(a.SourceId)))
             .Where(x => x.src is not null && cat.FindOwner(x.src.Owner) is not null)
             .Select(x => new ArticleView(x.a.Id, x.a.Title, x.a.Url, x.a.Summary, x.a.PublishedUtc,
-                x.src!, cat.FindOwner(x.src!.Owner)!))
+                x.src!, cat.FindOwner(x.src!.Owner)!,
+                Categoriser.Classify(x.a.SourceId, x.a.Url, Categoriser.SplitTags(x.a.FeedTags), x.a.Title, x.a.Summary)))
             .ToDictionary(a => a.Id);
 
         var clusters = StoryClusterer.Cluster(
@@ -73,7 +74,9 @@ public sealed class StoryService(
                 .ToList();
             var covered = activeOwners.Where(o => members.Any(m => m.Owner.Key == o.Key)).ToList();
             var missing = activeOwners.Except(covered).ToList();
-            return new Story(members.Min(m => m.Id), PickLead(members), members, covered, missing);
+            var lead = PickLead(members);
+            var category = Categoriser.ForStory(members.Select(m => m.Category), lead.Category);
+            return new Story(members.Min(m => m.Id), lead, members, covered, missing, category);
         }).ToList();
 
         return new Snapshot(stories, articles.Count, now);
@@ -97,23 +100,14 @@ public sealed class StoryService(
         return members[best];
     }
 
-    public async Task<IReadOnlyList<Story>> ListAsync(StoryView view, string? ownerKey, bool exclusive, CancellationToken ct)
+    public async Task<IReadOnlyList<Story>> ListAsync(StoryView view, string? ownerKey, bool exclusive, Category? category, CancellationToken ct)
     {
-        var snapshot = await GetAsync(ct);
-        IEnumerable<Story> query = snapshot.Stories;
-
-        if (ownerKey is not null)
-        {
-            query = exclusive
-                ? query.Where(s => s.CoveredBy.Count == 1 && s.CoveredBy[0].Key == ownerKey)
-                : query.Where(s => s.CoveredBy.Any(o => o.Key == ownerKey));
-        }
+        var query = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, category);
 
         return view switch
         {
             // Top: stories carried by several owner groups, widest coverage first.
             StoryView.Top when !exclusive => query
-                .Where(s => s.CoveredBy.Count >= 2)
                 .OrderByDescending(s => s.CoveredBy.Count)
                 .ThenByDescending(s => s.OutletCount)
                 .ThenByDescending(s => s.LatestUtc)
@@ -124,6 +118,35 @@ public sealed class StoryService(
                 .Take(150)
                 .ToList(),
         };
+    }
+
+    /// <summary>Stories per category for a view and owner, before the page-size limit.</summary>
+    public async Task<IReadOnlyDictionary<Category, int>> CountByCategoryAsync(StoryView view, string? ownerKey, bool exclusive, CancellationToken ct)
+    {
+        var counts = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, null)
+            .GroupBy(s => s.Category)
+            .ToDictionary(g => g.Key, g => g.Count());
+        foreach (var c in Enum.GetValues<Category>()) counts.TryAdd(c, 0);
+        return counts;
+    }
+
+    private static IEnumerable<Story> Filter(IEnumerable<Story> query, StoryView view, string? ownerKey, bool exclusive, Category? category)
+    {
+        if (category is not null)
+            query = query.Where(s => s.Category == category);
+
+        if (ownerKey is not null)
+        {
+            query = exclusive
+                ? query.Where(s => s.CoveredBy.Count == 1 && s.CoveredBy[0].Key == ownerKey)
+                : query.Where(s => s.CoveredBy.Any(o => o.Key == ownerKey));
+        }
+
+        // Top: only stories carried by several owner groups.
+        if (view == StoryView.Top && !exclusive)
+            query = query.Where(s => s.CoveredBy.Count >= 2);
+
+        return query;
     }
 
     public async Task<Story?> FindAsync(int id, CancellationToken ct) =>
