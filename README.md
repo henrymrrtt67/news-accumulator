@@ -38,6 +38,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 | Clusterer | `Services/StoryClusterer.cs` | Groups articles into stories (see below) |
 | Categoriser | `Services/Categoriser.cs` | Sorts articles into Local News, World News, Business or Sport from feed tags, URL sections, outlet and headline keywords; a story takes its articles' majority |
 | Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
+| Headline search | `Services/HeadlineSearch.cs` | `?q=` on the front page: every term must start a word in one of the story's headlines (case, accents and curly quotes ignored; "quoted phrases" supported) |
 | Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/about` |
 
 Settings (`appsettings.json`): `Polling:IntervalMinutes`, `Polling:RetentionDays`, `Stories:WindowHours`.
