@@ -100,14 +100,14 @@ public sealed class StoryService(
         return members[best];
     }
 
-    public async Task<IReadOnlyList<Story>> ListAsync(StoryView view, string? ownerKey, bool exclusive, Category? category, HeadlineSearch? search, CancellationToken ct)
+    public async Task<IReadOnlyList<Story>> ListAsync(StoryFilter filter, CancellationToken ct)
     {
-        var query = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, category, search);
+        var query = Filter((await GetAsync(ct)).Stories, filter);
 
-        return view switch
+        return filter.View switch
         {
             // Top: stories carried by several owner groups, widest coverage first.
-            StoryView.Top when !exclusive => query
+            StoryView.Top when !filter.Exclusive => query
                 .OrderByDescending(s => s.CoveredBy.Count)
                 .ThenByDescending(s => s.OutletCount)
                 .ThenByDescending(s => s.LatestUtc)
@@ -120,34 +120,39 @@ public sealed class StoryService(
         };
     }
 
-    /// <summary>Stories per category for a view and owner, before the page-size limit.</summary>
-    public async Task<IReadOnlyDictionary<Category, int>> CountByCategoryAsync(StoryView view, string? ownerKey, bool exclusive, HeadlineSearch? search, CancellationToken ct)
+    /// <summary>Stories per category for the filter (its own category ignored), before the page-size limit.</summary>
+    public async Task<IReadOnlyDictionary<Category, int>> CountByCategoryAsync(StoryFilter filter, CancellationToken ct)
     {
-        var counts = Filter((await GetAsync(ct)).Stories, view, ownerKey, exclusive, null, search)
+        var counts = Filter((await GetAsync(ct)).Stories, filter with { Category = null })
             .GroupBy(s => s.Category)
             .ToDictionary(g => g.Key, g => g.Count());
         foreach (var c in Enum.GetValues<Category>()) counts.TryAdd(c, 0);
         return counts;
     }
 
-    private static IEnumerable<Story> Filter(IEnumerable<Story> query, StoryView view, string? ownerKey, bool exclusive, Category? category, HeadlineSearch? search)
+    public static IEnumerable<Story> Filter(IEnumerable<Story> query, StoryFilter f)
     {
         // A story matches when any outlet's headline for it contains every search term.
-        if (search is not null)
+        if (f.Search is { } search)
             query = query.Where(s => s.Articles.Any(a => search.Matches(a.Title)));
 
-        if (category is not null)
-            query = query.Where(s => s.Category == category);
+        if (f.Category is not null)
+            query = query.Where(s => s.Category == f.Category);
 
-        if (ownerKey is not null)
+        // Location: at least one outlet covering the story is relevant to that location
+        // ("nationwide" = covered by a nationwide outlet; a state = covered by an outlet serving it).
+        if (f.Location is { } location)
+            query = query.Where(s => s.Articles.Any(a => a.Source.ServesLocation(location)));
+
+        if (f.OwnerKey is { } ownerKey)
         {
-            query = exclusive
+            query = f.Exclusive
                 ? query.Where(s => s.CoveredBy.Count == 1 && s.CoveredBy[0].Key == ownerKey)
                 : query.Where(s => s.CoveredBy.Any(o => o.Key == ownerKey));
         }
 
         // Top: only stories carried by several owner groups.
-        if (view == StoryView.Top && !exclusive)
+        if (f.View == StoryView.Top && !f.Exclusive)
             query = query.Where(s => s.CoveredBy.Count >= 2);
 
         return query;
