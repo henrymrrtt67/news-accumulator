@@ -52,7 +52,9 @@ Add an entry to `sources.json` with an `Owner` key from the `Owners` list and re
 where it is relevant: either `"Location": "Nationwide"` with no `States`, or the area it serves plus its state codes,
 e.g. `"Location": "Bendigo & central Victoria", "States": ["VIC"]`. The app checks this on startup and refuses to
 run (listing each problem) if a source fails, and a test checks the real file too. The front page's Location filter
-shows stories covered by at least one outlet relevant to the chosen state, or by a nationwide outlet. Local outlets also
+shows stories covered by at least one outlet relevant to the chosen state, or by a nationwide outlet. The "Local outlets only"
+checkbox (`?local=true`) hides stories that only nationwide outlets covered, leaving those reported by at least
+one outlet with a specific area (regional papers and the city mastheads). Local outlets also
 need their home town's `"Latitude"` and `"Longitude"` (nationwide ones have none); these drive "near me". Set `"Paywalled": true` if
 most of the outlet's stories need a subscription (check the `isAccessibleForFree` flag in an article page's
 markup). Subscriber only outlets get a padlock marker on story cards, story pages and the Sources page. To keep a source visible
