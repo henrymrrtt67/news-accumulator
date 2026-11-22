@@ -32,6 +32,9 @@ public sealed class SourceCatalog
     /// The location check: every source must say where it is relevant. Nationwide sources list no states and use
     /// the Nationwide label; every other source names its area and lists valid state codes. Returns the problems found.
     /// </summary>
+    private static bool IsWebUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
+
     public IReadOnlyList<string> Validate(int? retentionHours = null)
     {
         var errors = new List<string>();
@@ -58,6 +61,13 @@ public sealed class SourceCatalog
                 errors.Add($"{name}: nationwide outlets have no home town; remove Latitude/Longitude.");
             if (s.Point is { } q && (q.Latitude is < -44 or > -9 || q.Longitude is < 112 or > 155))
                 errors.Add($"{name}: Latitude/Longitude ({q.Latitude}, {q.Longitude}) is outside Australia. Latitude is negative, e.g. -36.76, 144.28.");
+        }
+        foreach (var o in Owners)
+        {
+            if (!string.IsNullOrWhiteSpace(o.About) && !IsWebUrl(o.AboutSource))
+                errors.Add($"owner {o.Key}: About is quoted from the organisation, so AboutSource must be the https URL it came from.");
+            if (o.Website is not null && !IsWebUrl(o.Website))
+                errors.Add($"owner {o.Key}: Website must be an https URL.");
         }
         foreach (var dup in Sources.GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             errors.Add($"Source id '{dup.Key}' is used more than once.");
@@ -89,6 +99,19 @@ public sealed class OwnerGroup
     public string Kind { get; set; } = "";
     public string Colour { get; set; } = "#868e96";
     public string Description { get; set; } = "";
+
+    /// <summary>The organisation's own site, linked from its profile page.</summary>
+    public string? Website { get; set; }
+
+    /// <summary>
+    /// The organisation's description of itself, quoted word for word from <see cref="AboutSource"/>.
+    /// Leave empty rather than paraphrase; the profile then shows <see cref="Description"/> as our own summary.
+    /// </summary>
+    public string? About { get; set; }
+    public string? AboutSource { get; set; }
+
+    /// <summary>Whether the owner gets a profile page. Off for the catch-all "Independent" group.</summary>
+    public bool Profile { get; set; } = true;
 }
 
 public sealed class SourceDefinition
