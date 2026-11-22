@@ -9,17 +9,20 @@ namespace NewsAccumulator.Web.Controllers;
 
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
-    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code, ?local=true (local outlets only). ?sport= is the older name for ?sub= within Sport.</summary>
+    /// <summary>Front page. ?view=top|latest, ?owner=key[,key…], ?exclusive=true (only the chosen owners), ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code, ?local=true (local outlets only). ?sport= is the older name for ?sub= within Sport.</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
+    public async Task<IActionResult> Index(string? view, string[]? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
     {
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
         var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) || (view is null && search is not null)
             ? StoryView.Latest
             : StoryView.Top;
-        var ownerFilter = owner is null ? null : catalog.Value.FindOwner(owner);
-        if (ownerFilter is null) exclusive = false;
+        // Owners: ?owner=nine,acm or ?owner=nine&owner=acm (the picker's checkboxes). Unknown keys are ignored;
+        // the list is kept in catalogue order so the same choice always gives the same URL.
+        var ownerKeys = (owner ?? []).SelectMany(o => o.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var ownerFilters = catalog.Value.ActiveOwners.Where(o => ownerKeys.Contains(o.Key)).ToList();
+        if (ownerFilters.Count == 0) exclusive = false;
         var categoryFilter = Categoriser.FromSlug(category);
         // Sub-tab (?sub=, or the older ?sport=). A sub-tab belongs to one category, so it selects that category too.
         var subFilter = sport is not null
@@ -34,7 +37,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             : null;
 
         var snapshot = await stories.GetAsync(ct);
-        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug, local);
+        var filter = new StoryFilter(storyView, ownerFilters.Select(o => o.Key).ToList(), exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug, local);
         var list = await stories.ListAsync(filter, ct);
         var counts = await stories.CountByCategoryAsync(filter, ct);
         var subCounts = await stories.CountBySubAsync(filter, ct);
@@ -44,7 +47,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Stories = list,
             View = storyView,
             Owners = catalog.Value.ActiveOwners.ToList(),
-            OwnerFilter = ownerFilter,
+            OwnerFilters = ownerFilters,
             CategoryFilter = categoryFilter,
             SubFilter = subFilter?.Slug,
             SubTabs = categoryFilter is { } c ? SubCategories.For(c) : [],
