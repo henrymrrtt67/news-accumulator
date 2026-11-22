@@ -178,11 +178,13 @@ public sealed class StoryService(
         if (f.Location is { } location)
             query = query.Where(s => s.Articles.Any(a => a.Source.ServesLocation(location)));
 
-        if (f.OwnerKey is { } ownerKey)
+        // Owners: stories covered by any of the chosen owners. Exclusive ("Only these owners"): stories that
+        // nobody else covered, i.e. every owner covering the story is one of the chosen ones.
+        if (f.OwnerKeys is { Count: > 0 } ownerKeys)
         {
             query = f.Exclusive
-                ? query.Where(s => s.CoveredBy.Count == 1 && s.CoveredBy[0].Key == ownerKey)
-                : query.Where(s => s.CoveredBy.Any(o => o.Key == ownerKey));
+                ? query.Where(s => s.CoveredBy.All(o => ownerKeys.Contains(o.Key)))
+                : query.Where(s => s.CoveredBy.Any(o => ownerKeys.Contains(o.Key)));
         }
 
         // Top: only stories carried by several owner groups.
