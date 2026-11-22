@@ -9,9 +9,9 @@ namespace NewsAccumulator.Web.Controllers;
 
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
-    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?sport=afl|soccer|rugby-league|rugby-union|nfl|premier-league|other, ?q=headline search, ?location=nationwide|state code</summary>
+    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code. ?sport= is the older name for ?sub= within Sport.</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? sport, string? q, string? location, CancellationToken ct)
+    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, CancellationToken ct)
     {
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
@@ -21,9 +21,11 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         var ownerFilter = owner is null ? null : catalog.Value.FindOwner(owner);
         if (ownerFilter is null) exclusive = false;
         var categoryFilter = Categoriser.FromSlug(category);
-        // A sport sub-tab only makes sense inside Sport, so choosing one selects the Sport category too.
-        var sportFilter = SportClassifier.FromSlug(sport);
-        if (sportFilter is not null) categoryFilter = Category.Sport;
+        // Sub-tab (?sub=, or the older ?sport=). A sub-tab belongs to one category, so it selects that category too.
+        var subFilter = sport is not null
+            ? SubCategories.Resolve(Category.Sport, sport)
+            : SubCategories.Resolve(categoryFilter, sub);
+        if (subFilter is { } resolved) categoryFilter = resolved.Category;
         var locationFilter = Locations.Normalise(location);
         // Near me: no cookie yet → the page tries to detect the location on load; until it succeeds nothing is promoted.
         var nearPreference = NearPreference.Parse(Request.Cookies[NearCookie]);
@@ -32,12 +34,10 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             : null;
 
         var snapshot = await stories.GetAsync(ct);
-        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near, sportFilter);
+        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug);
         var list = await stories.ListAsync(filter, ct);
         var counts = await stories.CountByCategoryAsync(filter, ct);
-        var sportCounts = categoryFilter == Category.Sport
-            ? await stories.CountBySportAsync(filter, ct)
-            : new Dictionary<SportType, int>();
+        var subCounts = await stories.CountBySubAsync(filter, ct);
 
         return View(new StoryListViewModel
         {
@@ -46,8 +46,9 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Owners = catalog.Value.ActiveOwners.ToList(),
             OwnerFilter = ownerFilter,
             CategoryFilter = categoryFilter,
-            SportFilter = sportFilter,
-            SportCounts = sportCounts,
+            SubFilter = subFilter?.Slug,
+            SubTabs = categoryFilter is { } c ? SubCategories.For(c) : [],
+            SubCounts = subCounts,
             Search = search,
             LocationFilter = locationFilter,
             Locations = catalog.Value.ActiveLocationKeys.ToList(),
