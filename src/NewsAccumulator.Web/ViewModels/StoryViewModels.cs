@@ -77,3 +77,17 @@ public sealed class SourcesViewModel
 public sealed record OwnerSummary(OwnerGroup Owner, int ArticleCount, int StoryCount, IReadOnlyList<SourceSummary> Sources);
 
 public sealed record SourceSummary(SourceDefinition Source, FeedStatus? Status, int ArticleCount);
+
+/// <summary>An owner's profile: who they are (in their own words where we have them) and every outlet they own.</summary>
+public sealed class OwnerProfileViewModel
+{
+    public required OwnerGroup Owner { get; init; }
+    public required IReadOnlyList<SourceSummary> Sources { get; init; }
+    public required int ArticleCount { get; init; }
+    public required int TotalArticles { get; init; }
+    public required int StoryCount { get; init; }
+    /// <summary>Stories no other owner group covered.</summary>
+    public required int ExclusiveCount { get; init; }
+    public required IReadOnlyList<Story> RecentStories { get; init; }
+    public required int WindowHours { get; init; }
+}
