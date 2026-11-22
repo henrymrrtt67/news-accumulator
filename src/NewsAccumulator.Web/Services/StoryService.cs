@@ -169,6 +169,10 @@ public sealed class StoryService(
         if (f.Sub is { } sub && f.Category is not null)
             query = query.Where(s => SubCategories.Of(s)?.Slug == sub);
 
+        // Local outlets only: at least one outlet covering the story serves a specific area (not nationwide).
+        if (f.LocalOnly)
+            query = query.Where(s => s.Articles.Any(a => !a.Source.IsNationwide));
+
         // Location: at least one outlet covering the story is relevant to that location
         // ("nationwide" = covered by a nationwide outlet; a state = covered by an outlet serving it).
         if (f.Location is { } location)
