@@ -11,7 +11,8 @@ public sealed record ArticleView(
     DateTime PublishedUtc,
     SourceDefinition Source,
     OwnerGroup Owner,
-    Category Category);
+    Category Category,
+    SportType Sport = SportType.Other);
 
 /// <summary>One real-world story and every article we found about it.</summary>
 public sealed record Story(
@@ -20,7 +21,8 @@ public sealed record Story(
     IReadOnlyList<ArticleView> Articles,
     IReadOnlyList<OwnerGroup> CoveredBy,
     IReadOnlyList<OwnerGroup> NotCoveredBy,
-    Category Category)
+    Category Category,
+    SportType Sport = SportType.Other)
 {
     /// <summary>The first article published — "first reported by".</summary>
     public ArticleView First => Articles.MinBy(a => a.PublishedUtc)!;
@@ -38,7 +40,8 @@ public sealed record StoryFilter(
     Category? Category = null,
     HeadlineSearch? Search = null,
     string? Location = null,
-    UserArea? Near = null);
+    UserArea? Near = null,
+    SportType? Sport = null);
 
 public sealed class StoryListViewModel
 {
@@ -47,6 +50,9 @@ public sealed class StoryListViewModel
     public required IReadOnlyList<OwnerGroup> Owners { get; init; }
     public OwnerGroup? OwnerFilter { get; init; }
     public Category? CategoryFilter { get; init; }
+    /// <summary>Sport sub-tab; only applies within the Sport category.</summary>
+    public SportType? SportFilter { get; init; }
+    public IReadOnlyDictionary<SportType, int> SportCounts { get; init; } = new Dictionary<SportType, int>();
     public HeadlineSearch? Search { get; init; }
     /// <summary>"nationwide" or a state code; null for all locations.</summary>
     public string? LocationFilter { get; init; }
