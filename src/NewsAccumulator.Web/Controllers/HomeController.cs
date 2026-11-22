@@ -9,9 +9,9 @@ namespace NewsAccumulator.Web.Controllers;
 
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
-    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code. ?sport= is the older name for ?sub= within Sport.</summary>
+    /// <summary>Front page. ?view=top|latest, ?owner=key, ?exclusive=true, ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code, ?local=true (local outlets only). ?sport= is the older name for ?sub= within Sport.</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, CancellationToken ct)
+    public async Task<IActionResult> Index(string? view, string? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
     {
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
@@ -34,7 +34,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             : null;
 
         var snapshot = await stories.GetAsync(ct);
-        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug);
+        var filter = new StoryFilter(storyView, ownerFilter?.Key, exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug, local);
         var list = await stories.ListAsync(filter, ct);
         var counts = await stories.CountByCategoryAsync(filter, ct);
         var subCounts = await stories.CountBySubAsync(filter, ct);
@@ -51,6 +51,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             SubCounts = subCounts,
             Search = search,
             LocationFilter = locationFilter,
+            LocalOnly = local,
             Locations = catalog.Value.ActiveLocationKeys.ToList(),
             Near = near,
             NearPreference = nearPreference,

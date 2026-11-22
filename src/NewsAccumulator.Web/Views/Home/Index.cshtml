@@ -11,6 +11,7 @@
     var subSlug = Model.SubFilter;
     var exclusive = Model.Exclusive ? "true" : null;
     var loc = Model.LocationFilter;
+    var localOnly = Model.LocalOnly ? "true" : null;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
@@ -27,12 +28,13 @@
                placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
         @if (Model.OwnerFilter is not null) { <input type="hidden" name="owner" value="@Model.OwnerFilter.Key" /> }
         @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
+        @if (Model.LocalOnly) { <input type="hidden" name="local" value="true" /> }
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
         @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
         <button type="submit">Search</button>
         @if (q is not null)
         {
-            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc">Clear</a>
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly">Clear</a>
         }
     </form>
 
@@ -97,13 +99,13 @@
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Latest</a>
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Latest</a>
         @if (Model.OwnerFilter is not null)
         {
             <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
         }
     </div>
 
@@ -128,17 +130,21 @@
                 <option value="@l" selected="@(loc == l)">@Locations.DisplayName(l)</option>
             }
         </select>
+        <label class="local-only" title="Hide stories that only nationwide outlets (ABC, SBS, Guardian…) covered">
+            <input type="checkbox" name="local" value="true" checked="@Model.LocalOnly" onchange="this.form.submit()" />
+            Local outlets only
+        </label>
         <noscript><button type="submit">Filter</button></noscript>
     </form>
 </div>
 
 <nav class="categories" aria-label="Categories">
     <a class="cat @(Model.CategoryFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc">All <span class="count">@Model.AllCount</span></a>
+       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly">All <span class="count">@Model.AllCount</span></a>
     @foreach (var c in Enum.GetValues<Category>())
     {
         <a class="cat @(Model.CategoryFilter == c ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
+           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
            asp-route-category="@Categoriser.Slug(c)">@Categoriser.DisplayName(c) <span class="count">@Model.CategoryCounts.GetValueOrDefault(c)</span></a>
     }
 </nav>
@@ -148,12 +154,12 @@
     @* Sub-tabs of the selected category (Sport codes, Business sectors), then Other for everything else. *@
     <nav class="categories subs" aria-label="@Categoriser.DisplayName(Model.CategoryFilter!.Value) sections">
         <a class="cat sub @(subSlug is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
+           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
            asp-route-category="@categorySlug">All @Categoriser.DisplayName(Model.CategoryFilter!.Value).ToLowerInvariant() <span class="count">@Model.SubCounts.Values.Sum()</span></a>
         @foreach (var tab in Model.SubTabs)
         {
             <a class="cat sub @(subSlug == tab.Slug ? "active" : "")" asp-action="Index" asp-route-view="@view"
-               asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
+               asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
                asp-route-category="@categorySlug" asp-route-sub="@tab.Slug">@tab.Name <span class="count">@Model.SubCounts.GetValueOrDefault(tab.Slug)</span></a>
         }
     </nav>
@@ -162,7 +168,7 @@
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -183,7 +189,7 @@ else if (Model.Stories.Count == 0 && q is not null)
             Every word has to appear in the same headline. Try fewer words,
             @if (Model.View == StoryView.Top)
             {
-                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
+                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
             }
             or <a asp-action="Index" asp-route-q="@q">search every owner, category and location</a>.
         </p>
@@ -193,7 +199,7 @@ else if (Model.Stories.Count == 0)
 {
     <div class="empty">
         <h2>No stories match</h2>
-        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a>, another owner, category or location.</p>
+        <p>Try the <a asp-action="Index" asp-route-view="latest">latest stories</a>, another owner, category or location@(Model.LocalOnly ? ", or untick 'Local outlets only'" : "").</p>
     </div>
 }
 else
@@ -205,7 +211,7 @@ else
         }
         else
         {
-            <text>@Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours (7 days for slower outlets)</text>
+            <text>@Display.Plural(Model.Stories.Count, "story") shown · built from @Model.TotalArticles articles in the last 48 hours (7 days for slower outlets)@(Model.LocalOnly ? " · local outlets only" : "")</text>
         }
         @if (Model.BuiltUtc is { } built) { <text>· updated @Display.Ago(built)</text> }
     </p>

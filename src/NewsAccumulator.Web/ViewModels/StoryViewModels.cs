@@ -43,7 +43,8 @@ public sealed record StoryFilter(
     HeadlineSearch? Search = null,
     string? Location = null,
     UserArea? Near = null,
-    string? Sub = null);
+    string? Sub = null,
+    bool LocalOnly = false);
 
 public sealed class StoryListViewModel
 {
@@ -60,6 +61,8 @@ public sealed class StoryListViewModel
     public HeadlineSearch? Search { get; init; }
     /// <summary>"nationwide" or a state code; null for all locations.</summary>
     public string? LocationFilter { get; init; }
+    /// <summary>Only stories covered by at least one local (non-nationwide) outlet.</summary>
+    public bool LocalOnly { get; init; }
     public required IReadOnlyList<string> Locations { get; init; }
     /// <summary>The reader's area when "near me" is on; null otherwise.</summary>
     public UserArea? Near { get; init; }
