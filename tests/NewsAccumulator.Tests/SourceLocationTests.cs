@@ -117,4 +117,23 @@ public class SourceLocationTests
         Assert.Equal([1, 2], Ids("nationwide"));
         Assert.Equal([1, 2, 3], Ids(null));
     }
+
+    [Fact]
+    public void Local_only_hides_stories_covered_only_by_nationwide_outlets()
+    {
+        var owner = new OwnerGroup { Key = "o", Name = "Owner" };
+        var national = new SourceDefinition { Id = "n", Location = "Nationwide" };
+        var bendigo = new SourceDefinition { Id = "b", Location = "Bendigo", States = ["VIC"] };
+        var smh = new SourceDefinition { Id = "s", Location = "Sydney & NSW", States = ["NSW"] };
+        ArticleView Article(int id, SourceDefinition s) => new(id, "t", "u", "", DateTime.UtcNow, s, owner, Category.Local);
+        Story StoryFrom(int id, params SourceDefinition[] sources) => new(id, Article(id, sources[0]),
+            sources.Select((s, i) => Article(id * 10 + i, s)).ToList(), [owner], [], Category.Local);
+
+        var stories = new[] { StoryFrom(1, national), StoryFrom(2, national, bendigo), StoryFrom(3, smh), StoryFrom(4, national, national) };
+        int[] Ids(StoryFilter f) => StoryService.Filter(stories, f).Select(s => s.Id).ToArray();
+
+        Assert.Equal([2, 3], Ids(new StoryFilter(StoryView.Latest, LocalOnly: true)));
+        Assert.Equal([2], Ids(new StoryFilter(StoryView.Latest, LocalOnly: true, Location: "VIC")));
+        Assert.Equal([1, 2, 3, 4], Ids(new StoryFilter(StoryView.Latest)));
+    }
 }
