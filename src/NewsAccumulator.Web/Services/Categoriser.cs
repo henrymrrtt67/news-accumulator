@@ -42,6 +42,9 @@ public static partial class Categoriser
     private static readonly string[] SportWords =
     [
         "sport", "sports", "afl", "aflw", "nrl", "nrlw", "footy", "cricket", "ashes", "wicket", "innings", "bbl", "wbbl",
+        // State and local competitions (so local footy and cricket reach the Sport tab).
+        "wafl", "sanfl", "vfl", "vflw", "ntfa", "ntfl", "tsl", "talent league", "football netball league", "ovens and murray",
+        "best and fairest", "peter mcdonald premiership", "cricketer", "cricketers", "t20", "twenty20",
         "big bash", "sheffield shield", "rugby", "rugby league", "rugby union", "wallabies", "wallaroos", "matildas",
         "socceroos", "a-league", "soccer", "football", "fifa", "world cup", "premier league", "tennis", "golf", "netball",
         "basketball", "nbl", "nba", "nfl", "olympic", "olympics", "olympian", "paralympic", "paralympics",
