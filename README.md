@@ -39,7 +39,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 | Categoriser | `Services/Categoriser.cs` | Sorts articles into Local News, World News, Business or Sport from feed tags, URL sections, outlet and headline keywords; a story takes its articles' majority |
 | Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
 | Headline search | `Services/HeadlineSearch.cs` | `?q=` on the front page: every term must start a word in one of the story's headlines (case, accents and curly quotes ignored; "quoted phrases" supported) |
-| Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/about` |
+| Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/owners/{key}` owner profiles, `/about` |
 
 Settings (`appsettings.json`): `Polling:IntervalMinutes`, `Polling:RetentionDays`, `Stories:WindowHours`.
 
@@ -70,6 +70,14 @@ filtered: those covered by an outlet based within 150 km come first (closest out
 by an outlet in the reader's state (taken from the nearest outlet within 300 km), then everything else in the
 usual order. Limitation: ACM papers share network-wide stories, so a story can be labelled "Near you" because
 your local paper ran it, even if it happened elsewhere.
+
+### Owner profiles
+
+Each owner group (except the catch-all Independent, `"Profile": false`) has a page at `/owners/{key}` listing every
+outlet it owns, its coverage stats and recent stories. `About` holds the organisation's description of itself,
+quoted word for word from `AboutSource` (checked against the page, 22 Nov 2026); never paraphrase into it. If no
+self-description could be retrieved (currently News Corp Australia, Guardian Media Group and Socialist Alternative),
+leave `About` empty and the profile shows `Description`, labelled as our own summary.
 
 ### How stories are grouped
 
