@@ -1,9 +1,16 @@
 ﻿@model StoryListViewModel
 @{
+    // "ABC", "ABC and SBS", "ABC, SBS and Nine Entertainment"
+    var ownerNames = Model.OwnerFilters.Count switch
+    {
+        0 => "",
+        1 => Model.OwnerFilters[0].Name,
+        _ => string.Join(", ", Model.OwnerFilters.SkipLast(1).Select(o => o.Name)) + " and " + Model.OwnerFilters[^1].Name,
+    };
     var q = Model.Search?.Query;
     ViewData["Title"] = q is not null
         ? $"Search: {q}"
-        : Model.OwnerFilter is { } f ? (Model.Exclusive ? $"Only in {f.Name}" : f.Name) : null;
+        : Model.OwnerFilters.Count > 0 ? (Model.Exclusive ? $"Only in {ownerNames}" : ownerNames) : null;
     ViewData["Search"] = Model.Search; // read by _StoryCard to highlight matches
     ViewData["Proximity"] = Model.Proximities; // read by _StoryCard for "Near you" labels
     var view = Model.View == StoryView.Latest ? "latest" : "top";
@@ -26,7 +33,7 @@
         <label for="q" class="visually-hidden">Search headlines</label>
         <input id="q" name="q" type="search" value="@q" maxlength="@HeadlineSearch.MaxQueryLength"
                placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
-        @if (Model.OwnerFilter is not null) { <input type="hidden" name="owner" value="@Model.OwnerFilter.Key" /> }
+        @if (Model.OwnerParam is not null) { <input type="hidden" name="owner" value="@Model.OwnerParam" /> }
         @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
         @if (Model.LocalOnly) { <input type="hidden" name="local" value="true" /> }
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
@@ -34,7 +41,7 @@
         <button type="submit">Search</button>
         @if (q is not null)
         {
-            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly">Clear</a>
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly">Clear</a>
         }
     </form>
 
@@ -105,18 +112,19 @@
 
 @section Scripts {
     <script src="~/js/near-me.js" asp-append-version="true"></script>
+    <script src="~/js/owner-picker.js" asp-append-version="true"></script>
 }
 
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Latest</a>
-        @if (Model.OwnerFilter is not null)
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Latest</a>
+        @if (Model.OwnerFilters.Count > 0)
         {
-            <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
+            <a role="tab" class="tab @(Model.Exclusive ? "active" : "")" title="Stories no other owner covered"
+               asp-action="Index" asp-route-owner="@Model.OwnerParam" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">@(Model.OwnerFilters.Count == 1 ? $"Only in {ownerNames}" : "Only these owners")</a>
         }
     </div>
 
@@ -125,14 +133,30 @@
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
         @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
         @if (q is not null) { <input type="hidden" name="q" value="@q" /> }
-        <label for="owner">Owner</label>
-        <select id="owner" name="owner" onchange="this.form.submit()">
-            <option value="">All owners</option>
-            @foreach (var o in Model.Owners)
-            {
-                <option value="@o.Key" selected="@(Model.OwnerFilter?.Key == o.Key)">@o.Name</option>
-            }
-        </select>
+        @if (Model.Exclusive) { <input type="hidden" name="exclusive" value="true" /> }
+        @* Owner picker: each tick applies straight away (owner-picker.js); without JavaScript, the Go button does. *@
+        <details class="owner-picker" data-owner-picker>
+            <summary>
+                <span class="muted">Owners</span>
+                <span class="owner-picker-value">@(Model.OwnerFilters.Count switch { 0 => "All", 1 => Model.OwnerFilters[0].Name, var n => $"{n} selected" })</span>
+            </summary>
+            <div class="owner-menu" role="group" aria-label="Choose owners">
+                @foreach (var o in Model.Owners)
+                {
+                    <label class="owner-option">
+                        <input type="checkbox" name="owner" value="@o.Key" checked="@Model.OwnerFilters.Contains(o)" data-owner-option />
+                        <partial name="_OwnerChip" model="o" />
+                    </label>
+                }
+                <div class="owner-menu-actions">
+                    <noscript><button type="submit">Go</button></noscript>
+                    @if (Model.OwnerFilters.Count > 0)
+                    {
+                        <a asp-action="Index" asp-route-view="@view" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">Clear</a>
+                    }
+                </div>
+            </div>
+        </details>
         <label for="location">Location</label>
         <select id="location" name="location" onchange="this.form.submit()">
             <option value="">All locations</option>
@@ -151,11 +175,11 @@
 
 <nav class="categories" aria-label="Categories">
     <a class="cat @(Model.CategoryFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-       asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly">All <span class="count">@Model.AllCount</span></a>
+       asp-route-owner="@Model.OwnerParam" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly">All <span class="count">@Model.AllCount</span></a>
     @foreach (var c in Enum.GetValues<Category>())
     {
         <a class="cat @(Model.CategoryFilter == c ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
+           asp-route-owner="@Model.OwnerParam" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
            asp-route-category="@Categoriser.Slug(c)">@Categoriser.DisplayName(c) <span class="count">@Model.CategoryCounts.GetValueOrDefault(c)</span></a>
     }
 </nav>
@@ -165,21 +189,25 @@
     @* Sub-tabs of the selected category (Sport codes, Business sectors), then Other for everything else. *@
     <nav class="categories subs" aria-label="@Categoriser.DisplayName(Model.CategoryFilter!.Value) sections">
         <a class="cat sub @(subSlug is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
-           asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
+           asp-route-owner="@Model.OwnerParam" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
            asp-route-category="@categorySlug">All @Categoriser.DisplayName(Model.CategoryFilter!.Value).ToLowerInvariant() <span class="count">@Model.SubCounts.Values.Sum()</span></a>
         @foreach (var tab in Model.SubTabs)
         {
             <a class="cat sub @(subSlug == tab.Slug ? "active" : "")" asp-action="Index" asp-route-view="@view"
-               asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
+               asp-route-owner="@Model.OwnerParam" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc" asp-route-local="@localOnly"
                asp-route-category="@categorySlug" asp-route-sub="@tab.Slug">@tab.Name <span class="count">@Model.SubCounts.GetValueOrDefault(tab.Slug)</span></a>
         }
     </nav>
 }
 
+@* Owner colours. Clicking one adds it to (or removes it from) the chosen owners. *@
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">
+        var chosen = Model.OwnerFilters.Contains(o);
+        <a class="legend-item @(chosen ? "chosen" : "")" aria-pressed="@(chosen ? "true" : "false")"
+           title="@(chosen ? $"Remove {o.Name} from the filter" : $"Add {o.Name} to the filter")"
+           asp-action="Index" asp-route-view="@view" asp-route-owner="@Model.OwnerParamToggling(o.Key)" asp-route-exclusive="@exclusive" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -200,7 +228,7 @@ else if (Model.Stories.Count == 0 && q is not null)
             Every word has to appear in the same headline. Try fewer words,
             @if (Model.View == StoryView.Top)
             {
-                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
+                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
             }
             or <a asp-action="Index" asp-route-q="@q">search every owner, category and location</a>.
         </p>

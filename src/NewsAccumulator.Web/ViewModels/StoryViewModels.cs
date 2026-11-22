@@ -37,7 +37,7 @@ public enum StoryView { Top, Latest }
 /// <summary>Everything the front page can filter stories by.</summary>
 public sealed record StoryFilter(
     StoryView View,
-    string? OwnerKey = null,
+    IReadOnlyList<string>? OwnerKeys = null,
     bool Exclusive = false,
     Category? Category = null,
     HeadlineSearch? Search = null,
@@ -51,7 +51,18 @@ public sealed class StoryListViewModel
     public required IReadOnlyList<Story> Stories { get; init; }
     public required StoryView View { get; init; }
     public required IReadOnlyList<OwnerGroup> Owners { get; init; }
-    public OwnerGroup? OwnerFilter { get; init; }
+    /// <summary>Owners chosen in the owner picker (any number); empty for all owners.</summary>
+    public IReadOnlyList<OwnerGroup> OwnerFilters { get; init; } = [];
+    /// <summary>The chosen owners as the ?owner= value ("nine,acm"); null when none are chosen.</summary>
+    public string? OwnerParam => OwnerFilters.Count == 0 ? null : string.Join(",", OwnerFilters.Select(o => o.Key));
+
+    /// <summary>The ?owner= value after adding or removing one owner (for the legend chips).</summary>
+    public string? OwnerParamToggling(string key)
+    {
+        var keys = OwnerFilters.Select(o => o.Key).ToList();
+        if (!keys.Remove(key)) keys.Add(key);
+        return keys.Count == 0 ? null : string.Join(",", Owners.Where(o => keys.Contains(o.Key)).Select(o => o.Key));
+    }
     public Category? CategoryFilter { get; init; }
     /// <summary>Sub-tab slug within the selected category (Sport codes, Business sectors); null for all.</summary>
     public string? SubFilter { get; init; }

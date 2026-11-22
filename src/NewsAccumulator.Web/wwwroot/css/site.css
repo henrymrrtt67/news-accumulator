@@ -75,6 +75,23 @@ main.wrap { flex: 1; padding-bottom: 48px; }
 .tab:hover { color: var(--text); text-decoration: none; }
 .tab.active { color: var(--text); border-bottom-color: var(--text); }
 .owner-filter { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; }
+/* Owner picker: a dropdown of owner checkboxes. */
+.owner-picker { position: relative; }
+.owner-picker summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; white-space: nowrap; }
+.owner-picker summary::-webkit-details-marker { display: none; }
+.owner-picker summary::after { content: "▾"; color: var(--muted); font-size: 12px; }
+.owner-picker[open] summary { border-color: var(--text); }
+.owner-picker-value { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.owner-menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 250px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
+.owner-option { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+.owner-option:hover { background: var(--bg); }
+.owner-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--text); }
+.owner-option .chip { color: var(--text); font-size: 13.5px; }
+.owner-menu-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.owner-menu-actions:not(:has(a, button)) { display: none; }
+.owner-menu-actions button { font: inherit; font-weight: 500; color: var(--surface); background: var(--text); border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.legend-item.chosen { outline: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 2px 9px; margin: -2px -9px; }
+.legend-item.chosen .chip { color: var(--text); font-weight: 600; }
 .local-only { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
 .local-only input { width: 15px; height: 15px; margin: 0; accent-color: var(--text); }
 .owner-filter select, .owner-filter button {
