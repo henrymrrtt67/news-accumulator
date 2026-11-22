@@ -27,7 +27,16 @@
         var share = Model.TotalArticles == 0 ? 0 : 100.0 * o.ArticleCount / Model.TotalArticles;
         <section class="owner-card" style="--c:@o.Owner.Colour">
             <header>
-                <h2><partial name="_OwnerChip" model="o.Owner" /></h2>
+                <h2>
+                    @if (o.Owner.Profile)
+                    {
+                        <a class="owner-link" asp-action="Owner" asp-route-key="@o.Owner.Key"><partial name="_OwnerChip" model="o.Owner" /></a>
+                    }
+                    else
+                    {
+                        <partial name="_OwnerChip" model="o.Owner" />
+                    }
+                </h2>
                 <span class="muted small">@o.Owner.Kind</span>
             </header>
             <p class="muted small">@o.Owner.Description</p>
@@ -36,7 +45,8 @@
                 <div class="share-bar"><span style="width:@((100.0 * o.ArticleCount / maxCount).ToString("0.#"))%"></span></div>
                 <span class="share-num">@o.ArticleCount <span class="muted">· @share.ToString("0")%</span></span>
             </div>
-            <p class="small"><a asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Owner.Key">@Display.Plural(o.StoryCount, "story") →</a></p>
+            <p class="small"><a asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Owner.Key">@Display.Plural(o.StoryCount, "story") →</a>
+                @if (o.Owner.Profile) { <text> · <a asp-action="Owner" asp-route-key="@o.Owner.Key">Profile →</a></text> }</p>
 
             <table class="feeds">
                 <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>

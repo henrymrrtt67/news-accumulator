@@ -1,0 +1,108 @@
+@model OwnerProfileViewModel
+@{
+    var o = Model.Owner;
+    ViewData["Title"] = o.Name;
+    var share = Model.TotalArticles == 0 ? 0 : 100.0 * Model.ArticleCount / Model.TotalArticles;
+    var active = Model.Sources.Where(s => s.Source.Enabled).ToList();
+    var inactive = Model.Sources.Where(s => !s.Source.Enabled).ToList();
+    static string Host(string url) => Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.Host.Replace("www.", "") : url;
+    static string Home(string url) => Uri.TryCreate(url, UriKind.Absolute, out var u) ? $"{u.Scheme}://{u.Host}/" : url;
+}
+
+<p class="crumb"><a asp-action="Index">← Who owns what</a></p>
+
+<header class="profile-header" style="--c:@o.Colour">
+    <h1><span class="profile-dot" aria-hidden="true"></span>@o.Name</h1>
+    <p class="muted">
+        @o.Kind · owns @Display.Plural(Model.Sources.Count, "outlet") we track
+        @if (o.Website is not null)
+        {
+            <text>· <a href="@o.Website" target="_blank" rel="noopener">@Host(o.Website)</a></text>
+        }
+    </p>
+</header>
+
+<section class="profile-about">
+    @if (!string.IsNullOrWhiteSpace(o.About))
+    {
+        <h2 class="profile-h">In their own words</h2>
+        <blockquote class="profile-quote" cite="@o.AboutSource">
+            <p>“@o.About”</p>
+            <footer>@o.Name, <a href="@o.AboutSource" target="_blank" rel="noopener">@Host(o.AboutSource!)</a></footer>
+        </blockquote>
+        <p class="muted small"><strong>Our summary:</strong> @o.Description</p>
+    }
+    else
+    {
+        <h2 class="profile-h">About</h2>
+        <p>@o.Description</p>
+        <p class="muted small">
+            This is our own summary. We couldn't retrieve a description from @o.Name itself;
+            @if (o.Website is not null) { <text>see <a href="@o.Website" target="_blank" rel="noopener">@Host(o.Website)</a> for theirs.</text> }
+        </p>
+    }
+</section>
+
+<section class="profile-stats">
+    <div>
+        <span class="stat">@Model.ArticleCount</span>
+        <span class="muted small">articles · @share.ToString("0")% of everything we read</span>
+    </div>
+    <div>
+        <a class="stat" asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Key">@Model.StoryCount</a>
+        <span class="muted small">stories covered</span>
+    </div>
+    <div>
+        <a class="stat" asp-controller="Home" asp-action="Index" asp-route-owner="@o.Key" asp-route-exclusive="true">@Model.ExclusiveCount</a>
+        <span class="muted small">stories only they covered</span>
+    </div>
+    <p class="muted small profile-window">In the last @Model.WindowHours hours (7 days for slower outlets).</p>
+</section>
+
+<section>
+    <h2 class="profile-h">Outlets</h2>
+    <table class="feeds profile-outlets">
+        <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>
+        <tbody>
+        @foreach (var s in active)
+        {
+            <tr>
+                <td><a href="@Home(s.Source.FeedUrl)" target="_blank" rel="noopener">@s.Source.Name</a> <partial name="_Paywall" model="s.Source" /></td>
+                <td>@s.Source.Location @if (!s.Source.IsNationwide) { <span class="muted small">· @string.Join("/", s.Source.States)</span> }</td>
+                <td class="num">@s.ArticleCount @if (s.Source.WindowHours is { } wh) { <span class="muted small" title="Kept for @(wh / 24) days because it publishes slowly">· @(wh / 24)d</span> }</td>
+                <td>
+                    @if (s.Status is null) { <span class="badge">Pending</span> }
+                    else if (s.Status.LastError is not null && s.Status.LastItemCount == 0) { <span class="badge bad" title="@s.Status.LastError">Failing</span> }
+                    else if (s.Status.LastError is not null) { <span class="badge warn" title="@s.Status.LastError">Stale</span> }
+                    else { <span class="badge ok">OK</span> }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    @if (inactive.Count > 0)
+    {
+        <h3 class="profile-h small-h">Also owned, but not read here</h3>
+        <ul class="profile-inactive">
+            @foreach (var s in inactive)
+            {
+                <li><a href="@Home(s.Source.FeedUrl)" target="_blank" rel="noopener">@s.Source.Name</a> <span class="muted small">· @s.Source.Location @(s.Source.Note is null ? "" : $" · {s.Source.Note}")</span></li>
+            }
+        </ul>
+    }
+</section>
+
+@if (Model.RecentStories.Count > 0)
+{
+    <section>
+        <h2 class="profile-h">Recent stories</h2>
+        <div class="stories">
+            @foreach (var story in Model.RecentStories)
+            {
+                <partial name="_StoryCard" model="story" />
+            }
+        </div>
+        <p class="small"><a asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-owner="@o.Key">All @Model.StoryCount stories →</a></p>
+    </section>
+}

@@ -51,7 +51,7 @@
     @foreach (var group in byOwner)
     {
         <section class="owner-col" style="--c:@group.Key.Colour">
-            <h2><partial name="_OwnerChip" model="group.Key" /> <span class="muted small">@group.Key.Kind</span></h2>
+            <h2>@if (group.Key.Profile) { <a class="owner-link" asp-controller="Sources" asp-action="Owner" asp-route-key="@group.Key.Key"><partial name="_OwnerChip" model="group.Key" /></a> } else { <partial name="_OwnerChip" model="group.Key" /> } <span class="muted small">@group.Key.Kind</span></h2>
             @foreach (var a in group.OrderBy(a => a.PublishedUtc))
             {
                 <article class="headline">
