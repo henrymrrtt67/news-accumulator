@@ -37,6 +37,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 | Poller | `Services/FeedPollingService.cs` | Background service: fetches feeds in parallel, stores new articles, prunes after 14 days |
 | Clusterer | `Services/StoryClusterer.cs` | Groups articles into stories (see below) |
 | Categoriser | `Services/Categoriser.cs` | Sorts articles into Local News, World News, Business or Sport from feed tags, URL sections, outlet and headline keywords; a story takes its articles' majority |
+| Sport classifier | `Services/SportClassifier.cs` | Splits Sport into Football (Australian rules at every level, incl. local leagues like the NTFA, VFL, Ovens and Murray), Soccer, Rugby League, Rugby Union, NFL, Premier League, Cricket and Other (`?sport=`), from feed tags, URL sections and team/competition names. "Footy"/"football" are read by the outlet's state: Australian rules in VIC/SA/WA/TAS/NT, rugby league ("footy") in NSW/QLD. Nicknames shared between codes (Bulldogs, Tigers, Eagles, Lions, Storm, Broncos, Hawks) are deliberately not used |
 | Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
 | Headline search | `Services/HeadlineSearch.cs` | `?q=` on the front page: every term must start a word in one of the story's headlines (case, accents and curly quotes ignored; "quoted phrases" supported) |
 | Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/owners/{key}` owner profiles, `/about` |
