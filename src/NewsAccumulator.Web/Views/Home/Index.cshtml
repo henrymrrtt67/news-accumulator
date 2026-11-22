@@ -110,6 +110,11 @@
     </div>
 </section>
 
+@section Head {
+    @* Hold the first paint until the story list is parsed, so the transition can match cards on both pages. *@
+    <link rel="expect" href="#story-list" blocking="render" />
+}
+
 @section Scripts {
     <script src="~/js/near-me.js" asp-append-version="true"></script>
     <script src="~/js/owner-picker.js" asp-append-version="true"></script>
@@ -254,10 +259,11 @@ else
         }
         @if (Model.BuiltUtc is { } built) { <text>· updated @Display.Ago(built)</text> }
     </p>
-    <div class="stories">
-        @foreach (var story in Model.Stories)
+    <div class="stories" id="story-list">
+        @for (var i = 0; i < Model.Stories.Count; i++)
         {
-            <partial name="_StoryCard" model="story" />
+            ViewData["CardIndex"] = i; @* the first cards get a view-transition name so filtering animates them *@
+            <partial name="_StoryCard" model="Model.Stories[i]" />
         }
     </div>
 }

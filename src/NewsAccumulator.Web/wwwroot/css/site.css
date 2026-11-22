@@ -245,3 +245,29 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
   .stories, .owner-columns, .owners { grid-template-columns: 1fr; }
   .nav { gap: 14px; }
 }
+
+/* ---------- Filter transitions ----------
+   Moving between front-page views (filters, tabs, search) is a normal page load. With the View
+   Transitions API the browser animates between the two pages: each story card is named after its
+   story (_StoryCard.cshtml), so a card on both pages slides to its new position, cards that drop out
+   fade away and new ones fade in. Browsers without support just change the page as before. */
+@view-transition { navigation: auto; }
+
+.story { view-transition-class: story-card; }
+
+::view-transition-group(*.story-card) {
+  animation-duration: .42s;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+/* A card leaving the list, or arriving in it. */
+::view-transition-old(*.story-card):only-child { animation: story-leave .22s ease-in both; }
+::view-transition-new(*.story-card):only-child { animation: story-enter .32s .08s ease-out both; }
+/* Everything else (counts, tabs) cross-fades quickly. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
+@keyframes story-leave { to { opacity: 0; transform: scale(.96); } }
+@keyframes story-enter { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

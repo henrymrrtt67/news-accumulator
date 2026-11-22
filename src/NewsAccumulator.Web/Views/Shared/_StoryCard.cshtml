@@ -5,10 +5,13 @@
     var shown = search is null || search.Matches(Model.Lead.Title)
         ? Model.Lead
         : Model.Articles.FirstOrDefault(a => search.Matches(a.Title)) ?? Model.Lead;
+    // Cards near the top of the front page get a view-transition name, so when a filter changes the browser
+    // can slide each story from its old position to its new one (see site.css and transitions.js).
+    var transitionStyle = ViewData["CardIndex"] is int cardIndex && cardIndex < 60 ? $"view-transition-name: story-{Model.Id}" : null;
     var title = search is null ? (object)shown.Title : Html.Raw(search.Highlight(shown.Title));
     var proximity = (ViewData["Proximity"] as IReadOnlyDictionary<int, StoryProximity>)?.GetValueOrDefault(Model.Id);
 }
-<article class="story">
+<article class="story" style="@transitionStyle">
     <div class="story-meta">
         <span><a class="cat-label cat-@Categoriser.Slug(Model.Category)" asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-category="@Categoriser.Slug(Model.Category)">@Categoriser.DisplayName(Model.Category)</a>@if (SubCategories.Of(Model) is { Slug: not SubCategories.OtherSlug } subTab) { <text> · </text><a class="cat-label cat-@Categoriser.Slug(Model.Category)" asp-controller="Home" asp-action="Index" asp-route-view="latest" asp-route-category="@Categoriser.Slug(Model.Category)" asp-route-sub="@subTab.Slug" title="@subTab.Name">@subTab.ShortName</a> } · @Display.Plural(Model.OutletCount, "outlet") · @Display.Plural(Model.CoveredBy.Count, "owner")</span>
         <time datetime="@Display.Iso(Model.LatestUtc)" title="@Display.Local(Model.LatestUtc)">@Display.Ago(Model.LatestUtc)</time>
