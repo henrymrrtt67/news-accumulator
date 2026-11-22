@@ -50,44 +50,55 @@
         };
     }
     <div class="near" data-near data-return="@returnUrl" data-near-mode="@nearMode" data-near-point="@Model.NearPreference?.Point?.ToValue()">
+        @{
+            // The area picker: inline in the status line ("Change area…") when near-me is on, labelled on its own otherwise.
+            async Task AreaPicker(string label, string placeholder, bool inline)
+            {
+                <form method="get" asp-action="Near" class="near-pick">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <label for="near-at" class="@(inline ? "visually-hidden" : "")">@label</label>
+                    <select id="near-at" name="at" data-near-pick>
+                        <option value="">@placeholder</option>
+                        @foreach (var (name, value) in Model.NearOptions)
+                        {
+                            <option value="@value">@name</option>
+                        }
+                    </select>
+                    <noscript><button type="submit">Go</button></noscript>
+                </form>
+            }
+        }
         @if (Model.Near is { } near)
         {
-            <p class="near-status">
+            <div class="near-status">
                 <span class="pin" aria-hidden="true">📍</span>
                 @if (near.Name is not null)
                 {
-                    <text>Showing news near <strong>@near.Name</strong> first@(nearMode == "auto" ? " (from your location)" : "").</text>
+                    <span>Showing news near <strong>@near.Name</strong> first@(nearMode == "auto" ? " (from your location)" : "").</span>
                 }
                 else
                 {
-                    <text>We don't read any local outlets near you yet, so stories are in the usual order.</text>
+                    <span>We don't read any local outlets near you yet, so stories are in the usual order.</span>
                 }
+                @{ await AreaPicker("Change area", "Change area…", inline: true); }
                 @if (nearMode == "manual")
                 {
                     <a asp-action="Near" asp-route-returnUrl="@returnUrl" class="near-action">Use my location</a>
                 }
                 <a asp-action="Near" asp-route-mode="off" asp-route-returnUrl="@returnUrl" class="near-action">Turn off</a>
-            </p>
+            </div>
         }
-        else if (nearMode == "off")
+        else
         {
-            <p class="near-status muted">
-                Local news first is off.
-                <a asp-action="Near" asp-route-returnUrl="@returnUrl" class="near-action">Turn on</a>
-            </p>
+            if (nearMode == "off")
+            {
+                <p class="near-status muted">
+                    Local news first is off.
+                    <a asp-action="Near" asp-route-returnUrl="@returnUrl" class="near-action">Turn on</a>
+                </p>
+            }
+            await AreaPicker("See local news first:", "Choose your area…", inline: false);
         }
-        <form method="get" asp-action="Near" class="near-pick">
-            <input type="hidden" name="returnUrl" value="@returnUrl" />
-            <label for="near-at">@(Model.Near is null ? "See local news first:" : "Change area")</label>
-            <select id="near-at" name="at" data-near-pick>
-                <option value="">Choose your area…</option>
-                @foreach (var (name, value) in Model.NearOptions)
-                {
-                    <option value="@value">@name</option>
-                }
-            </select>
-            <noscript><button type="submit">Go</button></noscript>
-        </form>
         <p class="near-msg muted small" data-near-msg role="status" aria-live="polite"></p>
     </div>
 </section>

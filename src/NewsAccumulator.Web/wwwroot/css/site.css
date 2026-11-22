@@ -64,7 +64,8 @@ main.wrap { flex: 1; padding-bottom: 48px; }
 .nav a:hover { color: var(--text); text-decoration: none; }
 
 /* ---------- Intro + toolbar ---------- */
-.intro { padding: 32px 0 16px; max-width: 720px; }
+.intro { padding: 32px 0 16px; }
+.intro > h1, .intro > .lede { max-width: 720px; }
 .intro h1 { font-size: clamp(26px, 4vw, 36px); }
 .lede { color: var(--muted); font-size: 16px; margin: 10px 0 0; }
 
@@ -100,8 +101,10 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; padding: 0 1px; 
 
 /* ---------- Near me ---------- */
 .near { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 14px; }
-.near-status { margin: 0; }
-.near-status .near-action { margin-left: 8px; font-size: 13px; }
+.near-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.near-status .pin { margin-right: -4px; }
+.near-status .near-action { font-size: 13px; }
+.near-status .near-pick select { max-width: 260px; padding: 4px 8px; font-size: 13.5px; }
 .near-pick { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .near-pick select, .near-pick button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .near-msg { flex-basis: 100%; margin: 0; }
