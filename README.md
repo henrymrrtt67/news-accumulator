@@ -42,7 +42,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 | Sub-tabs | `Services/SubCategories.cs` | One `?sub=` mechanism for every category's sub-tabs (Sport codes, Business sectors); `?sport=` still works for old links |
 | Story service | `Services/StoryService.cs` | Builds and caches stories for the last 48 h; rebuilt after each poll |
 | Headline search | `Services/HeadlineSearch.cs` | `?q=` on the front page: every term must start a word in one of the story's headlines (case, accents and curly quotes ignored; "quoted phrases" supported) |
-| Controllers | `Controllers/` | `/` stories, `/story/{id}` side-by-side comparison, `/sources` ownership, `/owners/{key}` owner profiles, `/about` |
+| Controllers | `Controllers/` | `/` stories (filter by any number of owners: `?owner=nine,acm`, with `&exclusive=true` for stories only those owners covered), `/story/{id}` side-by-side comparison, `/sources` ownership, `/owners/{key}` owner profiles, `/about` |
 
 Settings (`appsettings.json`): `Polling:IntervalMinutes`, `Polling:RetentionDays`, `Stories:WindowHours`.
 
