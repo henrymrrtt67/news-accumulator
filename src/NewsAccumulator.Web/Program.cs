@@ -6,7 +6,14 @@ using NewsAccumulator.Web.Data;
 using NewsAccumulator.Web.Models;
 using NewsAccumulator.Web.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+// The packaged Windows build can be started from anywhere (a shortcut, another folder). If the working
+// folder doesn't hold the app's files but the program's own folder does, run from the program's folder,
+// so sources.json, wwwroot and the db folder are found next to the .exe.
+var contentRoot = !File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "sources.json"))
+                  && File.Exists(Path.Combine(AppContext.BaseDirectory, "sources.json"))
+    ? AppContext.BaseDirectory
+    : null;
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = contentRoot });
 
 // The feed list lives in its own file so it's easy to edit.
 builder.Configuration.AddJsonFile("sources.json", optional: false, reloadOnChange: false);
@@ -69,6 +76,29 @@ app.UseStatusCodePagesWithReExecute("/error", "?code={0}");
 app.UseRouting();
 app.MapStaticAssets();
 app.MapControllers().WithStaticAssets();
+
+// Packaged builds for testers (scripts/package-windows.ps1) set Launch:OpenBrowser, so double-clicking the
+// program opens the site. Development, Docker and `dotnet run` leave it off.
+if (app.Configuration.GetValue<bool>("Launch:OpenBrowser"))
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var url = app.Urls.FirstOrDefault()?.Replace("0.0.0.0", "localhost").Replace("[::]", "localhost") ?? "http://localhost:5000";
+        Console.WriteLine();
+        Console.WriteLine($"  News Accumulator is running at {url}");
+        Console.WriteLine("  Keep this window open while you use it. Close it to stop the app.");
+        Console.WriteLine("  The first load takes about 20 seconds while the news feeds are fetched.");
+        Console.WriteLine();
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "Couldn't open the browser; open {Url} yourself", url);
+        }
+    });
+}
 
 app.Run();
 

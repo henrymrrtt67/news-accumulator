@@ -28,6 +28,19 @@ docker build -t news-accumulator .
 docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 ```
 
+### Windows package for testers
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1
+```
+
+Builds `dist\NewsAccumulator-windows-<date>.zip`: a self-contained `News Accumulator.exe` (app, .NET runtime and
+SQLite in one file, nothing to install), its web files and a "How to run.txt". Testers unzip it and double-click the
+exe; their browser opens at http://localhost:5080 and the app keeps its own database in a `db` folder beside it.
+The build isn't signed, so Windows SmartScreen asks them to click "More info" then "Run anyway". The tester-only
+settings (port, open the browser) live in the package's `appsettings.Production.json`, so `dotnet run` and Docker
+are unaffected.
+
 ## How it fits together
 
 | Piece | File | What it does |

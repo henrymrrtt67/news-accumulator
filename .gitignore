@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Local SQLite database
 src/NewsAccumulator.Web/db/
+
+# Tester packages (scripts/package-windows.ps1)
+dist/

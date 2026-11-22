@@ -6,3 +6,5 @@ tests/
 .vs/
 .vscode/
 *.md
+dist/
+scripts/
