@@ -12,7 +12,7 @@
 <p class="crumb"><a asp-action="Index">← All stories</a></p>
 
 <header class="story-header">
-    <p class="cat-label cat-@Categoriser.Slug(Model.Category)">@Categoriser.DisplayName(Model.Category)@if (Model.Category == Category.Sport && Model.Sport != SportType.Other) { <text> · @SportClassifier.DisplayName(Model.Sport)</text> }</p>
+    <p class="cat-label cat-@Categoriser.Slug(Model.Category)">@Categoriser.DisplayName(Model.Category)@if (SubCategories.Of(Model) is { Slug: not SubCategories.OtherSlug } subTab) { <text> · @subTab.Name</text> }</p>
     <h1>@Model.Lead.Title</h1>
     <p class="muted">
         @Display.Plural(Model.Articles.Count, "article") from @Display.Plural(Model.OutletCount, "outlet")

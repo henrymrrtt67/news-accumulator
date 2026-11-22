@@ -8,7 +8,7 @@
     ViewData["Proximity"] = Model.Proximities; // read by _StoryCard for "Near you" labels
     var view = Model.View == StoryView.Latest ? "latest" : "top";
     var categorySlug = Model.CategoryFilter is { } cf ? Categoriser.Slug(cf) : null;
-    var sportSlug = Model.SportFilter is { } sf ? SportClassifier.Slug(sf) : null;
+    var subSlug = Model.SubFilter;
     var exclusive = Model.Exclusive ? "true" : null;
     var loc = Model.LocationFilter;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
@@ -28,11 +28,11 @@
         @if (Model.OwnerFilter is not null) { <input type="hidden" name="owner" value="@Model.OwnerFilter.Key" /> }
         @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
-        @if (sportSlug is not null) { <input type="hidden" name="sport" value="@sportSlug" /> }
+        @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
         <button type="submit">Search</button>
         @if (q is not null)
         {
-            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc">Clear</a>
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc">Clear</a>
         }
     </form>
 
@@ -97,20 +97,20 @@
 <div class="toolbar">
     <div class="tabs" role="tablist">
         <a role="tab" class="tab @(Model.View == StoryView.Top && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc" asp-route-q="@q">Widely covered</a>
+           asp-action="Index" asp-route-view="top" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Widely covered</a>
         <a role="tab" class="tab @(Model.View == StoryView.Latest && !Model.Exclusive ? "active" : "")"
-           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc" asp-route-q="@q">Latest</a>
+           asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Latest</a>
         @if (Model.OwnerFilter is not null)
         {
             <a role="tab" class="tab @(Model.Exclusive ? "active" : "")"
-               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
+               asp-action="Index" asp-route-owner="@Model.OwnerFilter.Key" asp-route-exclusive="true" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">Only in @Model.OwnerFilter.Name</a>
         }
     </div>
 
     <form method="get" class="owner-filter">
         <input type="hidden" name="view" value="@view" />
         @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
-        @if (sportSlug is not null) { <input type="hidden" name="sport" value="@sportSlug" /> }
+        @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
         @if (q is not null) { <input type="hidden" name="q" value="@q" /> }
         <label for="owner">Owner</label>
         <select id="owner" name="owner" onchange="this.form.submit()">
@@ -143,18 +143,18 @@
     }
 </nav>
 
-@if (Model.CategoryFilter == Category.Sport)
+@if (Model.SubTabs.Count > 0 && categorySlug is not null)
 {
-    @* Sport sub-tabs: one per code, then Other for everything else (cricket, tennis, racing...). *@
-    <nav class="categories sports" aria-label="Sports">
-        <a class="cat sub @(Model.SportFilter is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
+    @* Sub-tabs of the selected category (Sport codes, Business sectors), then Other for everything else. *@
+    <nav class="categories subs" aria-label="@Categoriser.DisplayName(Model.CategoryFilter!.Value) sections">
+        <a class="cat sub @(subSlug is null ? "active" : "")" asp-action="Index" asp-route-view="@view"
            asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
-           asp-route-category="sport">All sport <span class="count">@Model.SportCounts.Values.Sum()</span></a>
-        @foreach (var sp in Enum.GetValues<SportType>())
+           asp-route-category="@categorySlug">All @Categoriser.DisplayName(Model.CategoryFilter!.Value).ToLowerInvariant() <span class="count">@Model.SubCounts.Values.Sum()</span></a>
+        @foreach (var tab in Model.SubTabs)
         {
-            <a class="cat sub @(Model.SportFilter == sp ? "active" : "")" asp-action="Index" asp-route-view="@view"
+            <a class="cat sub @(subSlug == tab.Slug ? "active" : "")" asp-action="Index" asp-route-view="@view"
                asp-route-owner="@Model.OwnerFilter?.Key" asp-route-exclusive="@exclusive" asp-route-q="@q" asp-route-location="@loc"
-               asp-route-category="sport" asp-route-sport="@SportClassifier.Slug(sp)">@SportClassifier.DisplayName(sp) <span class="count">@Model.SportCounts.GetValueOrDefault(sp)</span></a>
+               asp-route-category="@categorySlug" asp-route-sub="@tab.Slug">@tab.Name <span class="count">@Model.SubCounts.GetValueOrDefault(tab.Slug)</span></a>
         }
     </nav>
 }
@@ -162,7 +162,7 @@
 <div class="legend" aria-label="Owner colours">
     @foreach (var o in Model.Owners)
     {
-        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc" asp-route-q="@q">
+        <a class="legend-item" asp-action="Index" asp-route-view="@view" asp-route-owner="@o.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
     }
@@ -183,7 +183,7 @@ else if (Model.Stories.Count == 0 && q is not null)
             Every word has to appear in the same headline. Try fewer words,
             @if (Model.View == StoryView.Top)
             {
-                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sport="@sportSlug" asp-route-location="@loc" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
+                <a asp-action="Index" asp-route-view="latest" asp-route-owner="@Model.OwnerFilter?.Key" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-q="@q">all stories rather than widely covered</a><text>,</text>
             }
             or <a asp-action="Index" asp-route-q="@q">search every owner, category and location</a>.
         </p>
