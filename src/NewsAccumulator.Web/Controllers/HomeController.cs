@@ -32,9 +32,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         var locationFilter = Locations.Normalise(location);
         // Near me: no cookie yet → the page tries to detect the location on load; until it succeeds nothing is promoted.
         var nearPreference = NearPreference.Parse(Request.Cookies[NearCookie]);
-        var near = nearPreference?.ActivePoint is { } point
-            ? Proximity.Locate(point, catalog.Value.EnabledSources)
-            : null;
+        var near = ReaderArea(nearPreference);
 
         var snapshot = await stories.GetAsync(ct);
         var filter = new StoryFilter(storyView, ownerFilters.Select(o => o.Key).ToList(), exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug, local);
@@ -122,8 +120,14 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         if (story is null) return NotFound();
         // Stories are re-clustered every poll; redirect old links to the story's current id.
         if (story.Id != id) return RedirectToAction(nameof(Story), new { id = story.Id });
+        // Outlets sharing a headline are listed closest to the reader first.
+        ViewData["Near"] = ReaderArea(NearPreference.Parse(Request.Cookies[NearCookie]));
         return View(story);
     }
+
+    /// <summary>The reader's area from their near-me choice, or null when near-me is off or unknown.</summary>
+    private UserArea? ReaderArea(NearPreference? preference) =>
+        preference?.ActivePoint is { } point ? Proximity.Locate(point, catalog.Value.EnabledSources) : null;
 
     [HttpGet("about")]
     public IActionResult About() => View();
