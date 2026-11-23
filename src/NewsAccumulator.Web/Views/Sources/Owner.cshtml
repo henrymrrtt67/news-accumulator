@@ -62,7 +62,7 @@
 <section>
     <h2 class="profile-h">Outlets</h2>
     <table class="feeds profile-outlets">
-        <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>
+        <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th><th title="Daily ownership check">Owner</th></tr></thead>
         <tbody>
         @foreach (var s in active)
         {
@@ -76,6 +76,7 @@
                     else if (s.Status.LastError is not null) { <span class="badge warn" title="@s.Status.LastError">Stale</span> }
                     else { <span class="badge ok">OK</span> }
                 </td>
+                <td><partial name="_OwnershipBadge" model="Model.Ownership.Results.GetValueOrDefault(s.Source.Id)" /></td>
             </tr>
         }
         </tbody>

@@ -1,0 +1,19 @@
+@model OwnershipResult?
+@* The daily ownership check's result for one outlet. Hover for the detail. *@
+@if (Model is null)
+{
+    <span class="badge" title="Not checked yet; the ownership check runs daily in the early morning">Pending</span>
+}
+else
+{
+    var (cls, label) = Model.Status switch
+    {
+        OwnershipStatus.Confirmed => ("ok check", "✓"),
+        OwnershipStatus.Changed => ("bad", "Changed?"),
+        OwnershipStatus.Moved => ("bad", "Site moved"),
+        OwnershipStatus.Unconfirmed => ("warn", "Unconfirmed"),
+        OwnershipStatus.NoMarkers => ("", "No markers"),
+        _ => ("", "Can't check"),
+    };
+    <span class="badge @cls" aria-label="Owner check: @Model.Status" title="Owner check: @Model.Detail@(Model.Copyright is null ? "" : $" · site says © {Model.Copyright}") · checked @Display.Local(Model.CheckedUtc)">@label</span>
+}

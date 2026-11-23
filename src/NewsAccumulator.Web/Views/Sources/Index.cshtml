@@ -19,6 +19,35 @@
         <span class="paywall"><partial name="_LockIcon" />Subscriber Only</span> marks outlets where most stories need a subscription,
         based on the publishers' own markup. Headlines and summaries here are always free; the paywall applies when you click through.
     </p>
+    @{ var review = Model.Ownership.Results.Values.Where(r => r.NeedsReview).OrderBy(r => r.SourceId).ToList(); }
+    <div class="ownership-summary small">
+        @if (Model.Ownership.LastRunUtc is { } lastRun)
+        {
+            <p class="muted">
+                <strong>Ownership check</strong>, run daily in the early morning: each outlet's site is checked for its owner's
+                details. Last run @Display.Local(lastRun).
+                @if (review.Count == 0) { <text>Nothing needs review.</text> }
+            </p>
+            @if (review.Count > 0)
+            {
+                <p class="review-title">@(review.Count == 1 ? "1 outlet needs" : $"{review.Count} outlets need") review:</p>
+                <ul class="review-list">
+                    @foreach (var r in review)
+                    {
+                        var src = Model.Owners.SelectMany(o => o.Sources).FirstOrDefault(x => x.Source.Id == r.SourceId)?.Source;
+                        <li>
+                            <strong>@(src?.Name ?? r.SourceId)</strong>: @r.Detail
+                            @if (r.Copyright is not null) { <span class="muted">(site says © @r.Copyright)</span> }
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        else
+        {
+            <p class="muted"><strong>Ownership check</strong>: not run yet. It runs daily in the early morning, and shortly after the app starts if the last check is over a day old.</p>
+        }
+    </div>
 </section>
 
 <div class="owners">
@@ -49,7 +78,7 @@
                 @if (o.Owner.Profile) { <text> · <a asp-action="Owner" asp-route-key="@o.Owner.Key">Profile →</a></text> }</p>
 
             <table class="feeds">
-                <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>
+                <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th><th title="Daily ownership check">Owner</th></tr></thead>
                 <tbody>
                 @foreach (var s in o.Sources)
                 {
@@ -79,10 +108,11 @@
                                 <span class="badge ok" title="Last fetched @(s.Status.LastSuccessUtc is { } t ? Display.Local(t) : "")">OK</span>
                             }
                         </td>
+                        <td><partial name="_OwnershipBadge" model="Model.Ownership.Results.GetValueOrDefault(s.Source.Id)" /></td>
                     </tr>
                     @if (!s.Source.Enabled && s.Source.Note is not null)
                     {
-                        <tr class="note-row"><td colspan="4">@s.Source.Note</td></tr>
+                        <tr class="note-row"><td colspan="5">@s.Source.Note</td></tr>
                     }
                 }
                 </tbody>
