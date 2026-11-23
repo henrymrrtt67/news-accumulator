@@ -112,6 +112,12 @@ public sealed class OwnerGroup
 
     /// <summary>Whether the owner gets a profile page. Off for the catch-all "Independent" group.</summary>
     public bool Profile { get; set; } = true;
+
+    /// <summary>
+    /// Text the owner's sites carry (e.g. "Australian Community Media"), used by the daily ownership check to
+    /// confirm each outlet still belongs to this owner. Case-insensitive.
+    /// </summary>
+    public List<string> OwnershipMarkers { get; set; } = [];
 }
 
 public sealed class SourceDefinition
@@ -150,6 +156,12 @@ public sealed class SourceDefinition
     /// outlets that publish a few pieces a week, so their stories don't vanish within a day or two.
     /// </summary>
     public int? WindowHours { get; set; }
+
+    /// <summary>Markers for this outlet's owner, if not the owner group's (for the mixed "Independent" group).</summary>
+    public List<string>? OwnershipMarkers { get; set; }
+
+    /// <summary>The page the ownership check loads, if not the home page of the feed's site.</summary>
+    public string? SiteUrl { get; set; }
 
     /// <summary>Most of the outlet's stories need a subscription (checked against the publisher's own isAccessibleForFree markup).</summary>
     public bool Paywalled { get; set; }
