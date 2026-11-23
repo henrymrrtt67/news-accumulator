@@ -109,7 +109,9 @@ joining unrelated stories A and C.
 Syndicated copies (the same headline, of three or more content words, within 36 hours) are always one story,
 however many papers ran it: an ACM network story can appear in 40+ regional papers. Rarity and recurring phrases
 are measured over distinct headlines, so heavy syndication doesn't make a story's own words look common and stop
-other outlets' differently worded versions from joining it.
+other outlets' differently worded versions from joining it. On the story page, each owner's copies of one headline are
+shown once: the outlet closest to the reader (near me) in full, then up to four more, and "Show N more" for the
+rest, with a note of how many outlets ran it (`Services/SyndicatedHeadlines.cs`).
 
 ## Current state (first live run, 21 Nov 2026)
 
