@@ -89,6 +89,23 @@ by an outlet in the reader's state (taken from the nearest outlet within 300 km)
 usual order. Limitation: ACM papers share network-wide stories, so a story can be labelled "Near you" because
 your local paper ran it, even if it happened elsewhere.
 
+### Daily ownership check
+
+`Services/OwnershipCheck.cs` runs once a day at 04:00 Sydney time (`OwnershipCheck` in `appsettings.json`:
+`RunAt`, `TimeZone`, `Enabled`), and a few minutes after startup if the last run is more than a day old. For every
+source in `sources.json`, including disabled ones, it loads the outlet's home page (or its `SiteUrl`) and records:
+
+- **Confirmed:** the page carries the owner's `OwnershipMarkers` (set per owner group in `sources.json`, e.g. ACM's
+  `austcommunitymedia`; independents set their own on the source, e.g. Crikey's `Private Media`).
+- **Changed?:** the owner's markers are gone and another owner's are there instead (probably sold).
+- **Unconfirmed:** neither owner's markers are found; the site's copyright line is recorded to show who it names.
+- **Site moved:** the site now redirects to another domain (a merged or sold paper).
+- **Can't check:** the site refused or failed (News Corp blocks automated requests).
+
+Results are kept in `ownership-checks.json` next to the database (so in Docker, in the `news-db` volume). The
+Sources page shows each outlet's result (✓ when confirmed; hover for detail) and lists anything that needs review;
+the same items are logged as warnings. The check only reports: nothing in `sources.json` changes automatically.
+
 ### Owner profiles
 
 Each owner group (except the catch-all Independent, `"Profile": false`) has a page at `/owners/{key}` listing every
@@ -131,7 +148,7 @@ rest, with a note of how many outlets ran it (`Services/SyndicatedHeadlines.cs`)
   (Cootamundra Herald, Eastern Riverina Chronicle, Harden Express), Bunbury Mail (the same feed as Mandurah
   Mail), and outer-metro titles (St George & Sutherland Shire Leader, Redland City Bulletin). See
   `docs/regional-newspapers.md` for the full research.
-- **News Corp Australia is missing.** news.com.au, The Australian, Sky News and the capital-city tabloids all
+- **News Corp Australia is missing.** news.com.au, The Australian, News24 (formerly Sky News Australia, renamed July 2026) and the capital-city tabloids all
   block automated feed readers (HTTP 403 or an empty feed). They're listed as disabled so the gap is visible.
   Covering them would need a licensing arrangement or a commercial news API.
 - **No feeds found** for 9News, The New Daily or The Saturday Paper.
