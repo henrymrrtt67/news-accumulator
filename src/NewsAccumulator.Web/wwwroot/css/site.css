@@ -206,6 +206,14 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 .headline-meta .source { font-weight: 600; color: var(--text); }
 .headline-meta .location { font-weight: 400; color: var(--muted); }
 .headline-meta .location::before { content: "· "; }
+/* A headline several outlets of one owner ran (network stories): the other outlets as compact rows. */
+.closest { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--ok); }
+.also-ran { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
+.also-ran li { padding: 4px 0; border-top: 1px dashed var(--line); }
+.also-ran li a { font-weight: 600; }
+.shared-note { margin: 8px 0 0; }
+.more-outlets { margin-top: 4px; font-size: 13px; }
+.more-outlets summary { cursor: pointer; color: var(--accent); font-weight: 500; padding: 2px 0; }
 .headline h3 { font-size: 17px; margin: 4px 0; }
 .headline h3 a { color: var(--text); }
 .headline p { margin: 0; font-size: 14px; color: var(--muted); }

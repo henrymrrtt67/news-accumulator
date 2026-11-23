@@ -1,0 +1,6 @@
+@model ArticleView
+@* One outlet that ran a shared headline: name (linking to its copy), paywall, area and time. *@
+<a href="@Model.Url" target="_blank" rel="noopener">@Model.Source.Name</a>
+<partial name="_Paywall" model="Model.Source" />
+<span class="muted">· @Model.Source.Location</span>
+<time class="muted" datetime="@Display.Iso(Model.PublishedUtc)" title="@Display.Local(Model.PublishedUtc)">· @Display.Ago(Model.PublishedUtc)</time>

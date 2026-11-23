@@ -7,6 +7,7 @@
         .ToList();
     var outlets = Model.Articles.Select(a => a.Source).DistinctBy(s => s.Id).ToList();
     var freeOutlets = outlets.Where(s => !s.Paywalled).Select(s => s.Name).ToList();
+    var near = ViewData["Near"] as UserArea; // the reader's near-me area, if set
 }
 
 <p class="crumb"><a asp-action="Index">← All stories</a></p>
@@ -52,17 +53,52 @@
     {
         <section class="owner-col" style="--c:@group.Key.Colour">
             <h2>@if (group.Key.Profile) { <a class="owner-link" asp-controller="Sources" asp-action="Owner" asp-route-key="@group.Key.Key"><partial name="_OwnerChip" model="group.Key" /></a> } else { <partial name="_OwnerChip" model="group.Key" /> } <span class="muted small">@group.Key.Kind</span></h2>
-            @foreach (var a in group.OrderBy(a => a.PublishedUtc))
+            @foreach (var headline in SyndicatedHeadlines.Group(group, near))
             {
+                var a = headline.Lead;
                 <article class="headline">
                     <div class="headline-meta">
                         <span class="source">@a.Source.Name <partial name="_Paywall" model="a.Source" /> <span class="location" title="Where this outlet is relevant">@a.Source.Location</span></span>
                         <time datetime="@Display.Iso(a.PublishedUtc)" title="@Display.Local(a.PublishedUtc)">@Display.Ago(a.PublishedUtc)</time>
                     </div>
+                    @if (headline.IsSyndicated && near is not null && SyndicatedHeadlines.DistanceKm(a.Source, near) is { } km)
+                    {
+                        <p class="closest">Closest to you (about @Math.Round(km) km)</p>
+                    }
                     <h3><a href="@a.Url" target="_blank" rel="noopener">@a.Title</a></h3>
                     @if (!string.IsNullOrEmpty(a.Summary))
                     {
                         <p>@a.Summary</p>
+                    }
+
+                    @* The same headline in other outlets of this owner (syndicated network stories): nearest first,
+                       up to five outlets in all, the rest behind "Show more". *@
+                    @if (headline.IsSyndicated)
+                    {
+                        var others = headline.Articles.Skip(1).ToList();
+                        var visible = others.Take(SyndicatedHeadlines.VisibleOutlets - 1).ToList();
+                        var hidden = others.Skip(visible.Count).ToList();
+                        <ul class="also-ran">
+                            @foreach (var o in visible)
+                            {
+                                <li><partial name="_OutletRow" model="o" /></li>
+                            }
+                        </ul>
+                        <p class="shared-note muted small">
+                            @headline.Count @group.Key.Name outlets ran this same headline.
+                        </p>
+                        @if (hidden.Count > 0)
+                        {
+                            <details class="more-outlets">
+                                <summary>Show @hidden.Count more</summary>
+                                <ul class="also-ran">
+                                    @foreach (var o in hidden)
+                                    {
+                                        <li><partial name="_OutletRow" model="o" /></li>
+                                    }
+                                </ul>
+                            </details>
+                        }
                     }
                 </article>
             }
