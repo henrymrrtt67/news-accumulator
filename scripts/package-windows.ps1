@@ -32,7 +32,6 @@ New-Item -ItemType Directory -Force $appDir | Out-Null
 Write-Host "Publishing self-contained $Runtime build..."
 dotnet publish (Join-Path $root "src\NewsAccumulator.Web\NewsAccumulator.Web.csproj") `
     -c Release -r $Runtime --self-contained true `
-    -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
     -p:DebugType=None `
