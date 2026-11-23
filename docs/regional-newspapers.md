@@ -1,5 +1,9 @@
 # Regional newspapers not yet in `sources.json`
 
+> **Update 24 Nov 2026:** the papers in section 1 have been added to `sources.json`, except Cootamundra Herald,
+> Eastern Riverina Chronicle and Harden Express (no stories since October), Bunbury Mail (same feed as Mandurah
+> Mail), and the outer-metro St George & Sutherland Shire Leader and Redland City Bulletin.
+
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
 Daily Leader, Port Macquarie News, Bendigo Advertiser, The Courier, The Standard, The Advocate), The West's regional
