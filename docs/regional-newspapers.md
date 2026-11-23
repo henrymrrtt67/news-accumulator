@@ -107,9 +107,7 @@ Also Seven West, no feed found: Kimberley Echo (Kununurra), Countryman (rural we
 Their domain now redirects to the parent: Bellingen Shire Courier-Sun and Nambucca Guardian News → Macleay Argus;
 Kiama Independent → Illawarra Mercury; Lakes Mail and Newcastle Star → Newcastle Herald; Guyra Argus → Armidale
 Express; Walcha News → Northern Daily Leader; Wingham Chronicle → Manning River Times; Bombala Times → Bega District
-News; Canowindra News → Cowra Guardian; Collie Mail → Bunbury Mail; Avon Valley Advocate → Farm Weekly.
-
-ACM site but no feed at `/rss.xml`: Wimmera Mail-Times (Horsham, VIC).
+News; Collie Mail → Bunbury Mail; Avon Valley Advocate → Farm Weekly.
 
 ACM rural weeklies (feeds not checked): The Land (NSW), Queensland Country Life, Farm Weekly (WA), Stock & Land (VIC),
 Stock Journal (SA), North Queensland Register.
@@ -141,10 +139,21 @@ now digital-only.
 
 ## 4. Country Press Australia members (independent regional publishers)
 
-All 236 member publications on the Press Council's October 2025 list. This includes papers ACM has sold (e.g. the
-South Australian titles now run by Star News Group, and Cowra Guardian, Forbes Advocate, Parkes Champion-Post, Young
-Witness, Grenfell Record, Boorowa News). Feeds not checked: many of these publishers have no RSS feed. Titles marked
-*(outer metro)* serve Melbourne, Brisbane or Canberra suburbs rather than regional areas.
+All 236 member publications on the Press Council's October 2025 list. Feeds not checked: many of these publishers
+have no RSS feed. Titles marked *(outer metro)* serve Melbourne, Brisbane or Canberra suburbs rather than regional
+areas.
+
+**Former ACM papers now with independent owners** (checked 24 Nov 2026; none has an RSS feed):
+
+| Paper(s) | Now owned by | Since |
+|---|---|---|
+| Wimmera Mail-Times (Horsham) and The Horsham Times: one site, wimmeramalleenews.com.au, also reached at mailtimes.com.au and thehorshamtimes.com.au | Wimmera Mallee News | Feb 2025 |
+| Ararat Advertiser, Stawell Times-News | West Vic News | Feb 2025 |
+| Cowra Guardian, Canowindra News (now part of the Cowra Guardian site), Forbes Advocate, Parkes Champion-Post, Young Witness, Grenfell Record, Boorowa News | Mid West Media (Provincial Press Group) | 2023 |
+| South Australian titles (Port Lincoln Times, The Islander, Murray Valley Standard, Victor Harbor Times, Whyalla News, Port Pirie Recorder, Transcontinental, Border Chronicle, …) | Star News Group | managed since Dec 2022 |
+
+A check of all 76 domains the app and the browser extension attribute to ACM (24 Nov 2026) confirmed 75 are still
+ACM sites; the exception was the Wimmera Mail-Times, now corrected.
 
 Bairnsdale Advertiser · Ballarat Times · Ballina Times · Barcoo Independent · Beaudesert Bulletin · Beaudesert Times ·
 Bellarine Times · Benalla Ensign · Bendigo Times · Berwick Star News *(outer metro)* · Boorowa News · Border Chronicle ·
