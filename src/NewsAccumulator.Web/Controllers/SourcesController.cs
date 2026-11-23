@@ -9,7 +9,7 @@ using NewsAccumulator.Web.ViewModels;
 namespace NewsAccumulator.Web.Controllers;
 
 /// <summary>Who owns what, how much each group published, and feed health.</summary>
-public class SourcesController(NewsDbContext db, StoryService stories, IOptions<SourceCatalog> catalog) : Controller
+public class SourcesController(NewsDbContext db, StoryService stories, IOptions<SourceCatalog> catalog, OwnershipStore ownership) : Controller
 {
     [HttpGet("sources")]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -39,6 +39,7 @@ public class SourcesController(NewsDbContext db, StoryService stories, IOptions<
             Owners = owners,
             TotalArticles = snapshot.ArticleCount,
             WindowHours = stories.WindowHours,
+            Ownership = ownership.Load(),
         });
     }
 
@@ -75,6 +76,7 @@ public class SourcesController(NewsDbContext db, StoryService stories, IOptions<
             ExclusiveCount = covered.Count(s => s.CoveredBy.Count == 1),
             RecentStories = covered.OrderByDescending(s => s.LatestUtc).Take(6).ToList(),
             WindowHours = stories.WindowHours,
+            Ownership = ownership.Load(),
         });
     }
 }
