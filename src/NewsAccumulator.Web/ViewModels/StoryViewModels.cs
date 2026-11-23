@@ -93,6 +93,8 @@ public sealed class StoryListViewModel
 
 public sealed class SourcesViewModel
 {
+    /// <summary>Latest daily ownership check, per source.</summary>
+    public required OwnershipStore.Snapshot Ownership { get; init; }
     public required IReadOnlyList<OwnerSummary> Owners { get; init; }
     public required int TotalArticles { get; init; }
     public required int WindowHours { get; init; }
@@ -105,6 +107,7 @@ public sealed record SourceSummary(SourceDefinition Source, FeedStatus? Status, 
 /// <summary>An owner's profile: who they are (in their own words where we have them) and every outlet they own.</summary>
 public sealed class OwnerProfileViewModel
 {
+    public required OwnershipStore.Snapshot Ownership { get; init; }
     public required OwnerGroup Owner { get; init; }
     public required IReadOnlyList<SourceSummary> Sources { get; init; }
     public required int ArticleCount { get; init; }
