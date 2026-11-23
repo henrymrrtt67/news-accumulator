@@ -106,6 +106,11 @@ count as a single term, and dates are ignored. Matches are merged strongest firs
 if at least half of their members match each other directly (average linkage). This stops A~B~C chains
 joining unrelated stories A and C.
 
+Syndicated copies (the same headline, of three or more content words, within 36 hours) are always one story,
+however many papers ran it: an ACM network story can appear in 40+ regional papers. Rarity and recurring phrases
+are measured over distinct headlines, so heavy syndication doesn't make a story's own words look common and stop
+other outlets' differently worded versions from joining it.
+
 ## Current state (first live run, 21 Nov 2026)
 
 - **24 feeds, 8 owner groups, all polling successfully.** About 625 articles in a 48-hour window.
@@ -117,6 +122,13 @@ joining unrelated stories A and C.
   papers tried (Cairns Post, Mackay Daily Mercury, Port Lincoln Times) had no working feed.
 - **Red Flag added 22 Nov 2026** (35 feeds) under a new owner group, Socialist Alternative (a political
   organisation), rather than Independent, so its party affiliation is visible. It publishes a few pieces a week.
+- **50 more regional papers added 24 Nov 2026** (91 feeds, 85 polled): 39 ACM papers across regional NSW plus
+  the North West Star (Mount Isa), Katherine Times and Mandurah Mail, and 11 of Seven West's WA regional papers
+  from their own sections on thewest.com.au (Broome Advertiser, Pilbara News, Midwest Times…). 28 of them publish
+  about two stories a day or fewer and keep theirs for 7 days. Left out: papers with no stories since October
+  (Cootamundra Herald, Eastern Riverina Chronicle, Harden Express), Bunbury Mail (the same feed as Mandurah
+  Mail), and outer-metro titles (St George & Sutherland Shire Leader, Redland City Bulletin). See
+  `docs/regional-newspapers.md` for the full research.
 - **News Corp Australia is missing.** news.com.au, The Australian, Sky News and the capital-city tabloids all
   block automated feed readers (HTTP 403 or an empty feed). They're listed as disabled so the gap is visible.
   Covering them would need a licensing arrangement or a commercial news API.
@@ -131,7 +143,7 @@ joining unrelated stories A and C.
   article, and so do The West and PerthNow. ACM's regional mastheads also share a few network-wide stories
   a day. Ownership-group counts are unaffected.
 - **Share-of-coverage figures reflect feed size.** Seven West's feeds list 100 items and Nine's list 20, so raw
-  article counts favour Seven West. ACM now has 13 feeds, so its raw article count is inflated too.
+  article counts favour Seven West. ACM now has 52 feeds, so its raw article count is inflated too.
 - **Removed articles aren't detected.** If a publisher pulls a story (e.g. for a suppression order), it stays
   here until it ages out. Before launch this needs a takedown process, or a re-check of each article's URL.
 - Schema is created with `EnsureCreated()`. Switch to EF Core migrations before changing the model.
