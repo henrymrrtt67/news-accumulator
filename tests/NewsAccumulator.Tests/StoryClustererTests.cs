@@ -119,4 +119,49 @@ public class StoryClustererTests
 
         Assert.DoesNotContain(clusters, c => c.Contains(1) && c.Contains(2));
     }
+
+    [Fact]
+    public void Syndicated_copies_are_one_story()
+    {
+        // The same ACM network story in 20 regional papers, plus Nine's version with different wording.
+        var copies = Enumerable.Range(1, 20)
+            .Select(i => Item(i, "Ditch crowded city spots for Australia's most offbeat New Year's Eve getaways", i * 0.1));
+        var items = Filler().Concat(copies).Append(Item(50, "Offbeat New Year's Eve getaways away from crowded city spots", 3)).ToList();
+
+        var clusters = StoryClusterer.Cluster(items);
+
+        var story = Assert.Single(clusters, c => c.Contains(1));
+        Assert.Equal(21, story.Count);       // all 20 copies and the differently worded version
+        Assert.Contains(50, story);
+        Assert.Equal(Filler().Count() + 1, clusters.Count); // the filler stories stay apart
+    }
+
+    [Fact]
+    public void Heavy_syndication_does_not_stop_other_outlets_matching()
+    {
+        // Nine's four metros run the same Qantas headline; the ABC words it differently.
+        var nine = Enumerable.Range(1, 4).Select(i => Item(i, "Qantas fined $100 million over ghost flights scandal", i));
+        var items = Filler().Concat(nine).Append(Item(9, "Federal Court hits Qantas with $100m penalty for ghost flights", 5)).ToList();
+
+        var story = Assert.Single(StoryClusterer.Cluster(items), c => c.Contains(1));
+        Assert.Equal([1, 2, 3, 4, 9], story.Order().ToArray());
+    }
+
+    [Fact]
+    public void Short_identical_labels_are_not_copies()
+    {
+        var items = Filler().Concat([Item(1, "Live updates"), Item(2, "Live updates", 1)]).ToList();
+        Assert.DoesNotContain(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void Copies_days_apart_are_separate_stories()
+    {
+        var items = Filler().Concat(
+        [
+            Item(1, "Council approves new library for the town centre"),
+            Item(2, "Council approves new library for the town centre", 72),
+        ]).ToList();
+        Assert.DoesNotContain(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
 }

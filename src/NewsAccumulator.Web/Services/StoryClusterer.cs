@@ -32,6 +32,12 @@ public sealed class ClusterOptions
     /// </summary>
     public double MinGroupLinkage { get; init; } = 0.5;
 
+    /// <summary>
+    /// Identical headlines with at least this many content words are syndicated copies of one story.
+    /// Shorter ones ("Live updates", "Letters to the editor") can be unrelated pieces with the same label.
+    /// </summary>
+    public int MinWordsForCopies { get; init; } = 3;
+
     /// <summary>Articles further apart than this in time are never merged.</summary>
     public TimeSpan MaxTimeGap { get; init; } = TimeSpan.FromHours(36);
 }
@@ -43,6 +49,9 @@ public sealed class ClusterOptions
 /// ghost flights" / "Court hits Qantas with record penalty for ghost flights"),
 /// so whole-text similarity measures do poorly. Instead:
 ///
+///  0. Syndicated copies (the same headline in several papers of one network, e.g. ACM's regional
+///     mastheads or Nine's four metros) always belong together. Each distinct headline is counted once
+///     when measuring rarity, so heavy syndication doesn't make a story's own words look common.
 ///  1. Two articles <em>match</em> when they share several distinctive
 ///     headline terms (names, places, specific nouns) that make up a
 ///     reasonable share of the shorter headline. Rarity is measured against
@@ -70,18 +79,30 @@ public static class StoryClusterer
             return set;
         }).ToArray();
 
+        // Syndicated copies share an identical headline. Rarity and phrases are counted over distinct
+        // headlines, so a story syndicated to 40 papers doesn't make its own words look common.
+        var headlineKey = titleSeq.Select(s => string.Join(' ', s)).ToArray();
+        var firstWithHeadline = new Dictionary<string, int>();
+        for (var k = 0; k < n; k++) firstWithHeadline.TryAdd(headlineKey[k], k);
+        var distinct = firstWithHeadline.Values.ToList();
+        var m = distinct.Count;
+
         // Rarity in [0, 1]: idf normalised by the idf of a word seen only once.
         var df = new Dictionary<string, int>();
+        foreach (var k in distinct)
+            foreach (var t in all[k])
+                df[t] = df.GetValueOrDefault(t) + 1;
+        // Words only in duplicate copies' summaries (not the first copy's) still need an entry.
         foreach (var set in all)
             foreach (var t in set)
-                df[t] = df.GetValueOrDefault(t) + 1;
-        var maxIdf = Math.Log(1.0 + n);
-        double Rarity(string t) => Math.Log(1.0 + (double)n / df[t]) / maxIdf;
+                df.TryAdd(t, 1);
+        var maxIdf = Math.Log(1.0 + m);
+        double Rarity(string t) => Math.Log(1.0 + (double)m / df[t]) / maxIdf;
 
         // Word pairs that recur across many headlines are labels, not events.
         var pairDf = new Dictionary<(string, string), int>();
-        foreach (var pairs in titlePairs)
-            foreach (var p in pairs)
+        foreach (var k in distinct)
+            foreach (var p in titlePairs[k])
                 pairDf[p] = pairDf.GetValueOrDefault(p) + 1;
         var phrases = pairDf.Where(kv => kv.Value >= options.PhraseMinHeadlines).Select(kv => kv.Key).ToHashSet();
 
@@ -93,6 +114,26 @@ public static class StoryClusterer
 
         var edges = new List<(int A, int B, double Score)>();
         var seen = new HashSet<(int, int)>();
+
+        // Syndicated copies: identical headlines of a few words or more, close in time, are one story.
+        // They're linked first with a score above any ordinary match, so copies merge before anything else.
+        const double CopyScore = 1000;
+        foreach (var copies in Enumerable.Range(0, n)
+                     .Where(k => titleSeq[k].Count >= options.MinWordsForCopies)
+                     .GroupBy(k => headlineKey[k])
+                     .Where(g => g.Count() > 1))
+        {
+            var list = copies.ToList();
+            for (var x = 0; x < list.Count; x++)
+            for (var y = x + 1; y < list.Count; y++)
+            {
+                var (a, b) = (Math.Min(list[x], list[y]), Math.Max(list[x], list[y]));
+                if ((items[a].PublishedUtc - items[b].PublishedUtc).Duration() > options.MaxTimeGap) continue;
+                seen.Add((a, b));
+                edges.Add((a, b, CopyScore));
+            }
+        }
+
         foreach (var bucket in index.Values)
         {
             for (var x = 0; x < bucket.Count; x++)
