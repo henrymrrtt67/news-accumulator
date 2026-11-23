@@ -46,6 +46,24 @@ builder.Services.AddHttpClient<FeedFetcher>(http =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<StoryService>();
 builder.Services.AddHostedService<FeedPollingService>();
+
+// Daily ownership check (early morning, Australian time): confirms each outlet's site still belongs to its
+// recorded owner. Results go in a small file next to the database, so they live in the same Docker volume.
+builder.Services.Configure<OwnershipCheckOptions>(builder.Configuration.GetSection("OwnershipCheck"));
+builder.Services.AddSingleton(new OwnershipStore(Path.Combine(Path.GetDirectoryName(csb.DataSource)!, "ownership-checks.json")));
+builder.Services.AddHttpClient<OwnershipChecker>(http =>
+    {
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; NewsAccumulator/0.1; ownership check)");
+        http.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
+        http.Timeout = TimeSpan.FromSeconds(25);
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AutomaticDecompression = DecompressionMethods.All,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+    });
+builder.Services.AddSingleton<OwnershipCheckService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<OwnershipCheckService>());
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
