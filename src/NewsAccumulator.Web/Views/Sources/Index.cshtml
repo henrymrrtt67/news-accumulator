@@ -33,6 +33,7 @@
                 <strong>Ownership check</strong>, run daily in the early morning: each outlet's site is checked for its owner's
                 details. Last run @Display.Local(lastRun).
                 @if (review.Count == 0) { <text>Nothing needs review.</text> }
+                Each outlet's result is on its owner's profile.
             </p>
             @if (review.Count > 0)
             {
@@ -85,7 +86,7 @@
 
             @{ var hidden = Math.Max(0, o.Sources.Count - VisibleOutlets); }
             <table class="feeds" id="feeds-@o.Owner.Key" data-collapsible="@(hidden > 0)">
-                <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th><th title="Daily ownership check">Owner</th></tr></thead>
+                <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th></tr></thead>
                 <tbody>
                 @foreach (var (s, i) in o.Sources.Select((s, i) => (s, i)))
                 {
@@ -116,11 +117,10 @@
                                 <span class="badge ok" title="Last fetched @(s.Status.LastSuccessUtc is { } t ? Display.Local(t) : "")">OK</span>
                             }
                         </td>
-                        <td><partial name="_OwnershipBadge" model="Model.Ownership.Results.GetValueOrDefault(s.Source.Id)" /></td>
                     </tr>
                     @if (!s.Source.Enabled && s.Source.Note is not null)
                     {
-                        <tr class="note-row @extra"><td colspan="5">@s.Source.Note</td></tr>
+                        <tr class="note-row @extra"><td colspan="4">@s.Source.Note</td></tr>
                     }
                 }
                 </tbody>

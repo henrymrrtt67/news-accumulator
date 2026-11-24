@@ -61,6 +61,23 @@
 
 <section>
     <h2 class="profile-h">Outlets</h2>
+    @{
+        // Daily ownership check for this owner's outlets: confirms each site still carries the owner's details.
+        var checks = active.Select(s => Model.Ownership.Results.GetValueOrDefault(s.Source.Id)).Where(r => r is not null).ToList();
+        var toReview = checks.Count(r => r!.NeedsReview);
+    }
+    <p class="muted small ownership-line">
+        <strong>Ownership check</strong>, run daily:
+        @if (Model.Ownership.LastRunUtc is not { } ran || checks.Count == 0)
+        {
+            <text>not run yet.</text>
+        }
+        else
+        {
+            <text>@checks.Count(r => r!.Status == OwnershipStatus.Confirmed) of @active.Count outlets confirmed as @o.Name's@(toReview > 0 ? $", {toReview} to review" : "").
+            Last run @Display.Local(ran). See the Owner column below.</text>
+        }
+    </p>
     <table class="feeds profile-outlets">
         <thead><tr><th>Outlet</th><th>Location</th><th class="num">Articles</th><th>Feed</th><th title="Daily ownership check">Owner</th></tr></thead>
         <tbody>
