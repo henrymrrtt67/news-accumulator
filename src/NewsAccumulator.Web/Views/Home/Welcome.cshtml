@@ -1,0 +1,133 @@
+@model WelcomeViewModel
+@{
+    ViewData["Title"] = "Welcome";
+    var totalOutlets = Math.Max(1, Model.OutletCount);
+    // Concentration headline: how many of our outlets the two biggest companies own ("Independent" is many small owners, so it's left out).
+    var companies = Model.Owners.Where(o => o.Owner.Profile).ToList();
+    var topTwo = companies.Take(2).ToList();
+    var topTwoOutlets = topTwo.Sum(o => o.Outlets);
+}
+
+<section class="welcome-hero">
+    <p class="welcome-eyebrow">News Accumulator</p>
+    <h1>See who's telling Australia's news</h1>
+    <p class="welcome-lede">
+        A handful of companies own most of what Australians read. News Accumulator puts every outlet's coverage of
+        the same story side by side, tagged by who owns it, so you can see who's covering what, and who isn't.
+    </p>
+    <div class="welcome-actions">
+        <a class="button primary" asp-action="Index">Read today's news →</a>
+        <a class="button" asp-controller="Sources" asp-action="Index">Who owns what</a>
+    </div>
+
+    <dl class="welcome-stats">
+        <div><dt>Outlets</dt><dd>@Model.OutletCount</dd></div>
+        <div><dt>Ownership groups</dt><dd>@Model.Owners.Count</dd></div>
+        <div><dt>Articles, last 48 hours</dt><dd>@Model.ArticleCount.ToString("N0")</dd></div>
+        <div><dt>Stories covered by 2+ owners</dt><dd>@Model.SharedStoryCount</dd></div>
+    </dl>
+</section>
+
+@if (topTwo.Count == 2)
+{
+    <section class="welcome-section">
+        <h2>@topTwoOutlets of the @Model.OutletCount outlets we read belong to just two companies</h2>
+        <p class="muted">
+            @topTwo[0].Owner.Name owns @topTwo[0].Outlets and @topTwo[1].Owner.Name owns @topTwo[1].Outlets.
+            Each bar below is one company's share of the outlets we follow.
+        </p>
+        <div class="welcome-share" role="img" aria-label="@string.Join(", ", Model.Owners.Select(o => $"{o.Owner.Name}: {o.Outlets} outlets"))">
+            @foreach (var (owner, outlets) in Model.Owners)
+            {
+                <span style="--c:@owner.Colour; flex-grow:@outlets" title="@owner.Name: @Display.Plural(outlets, "outlet")"></span>
+            }
+        </div>
+        <ul class="welcome-share-legend">
+            @foreach (var (owner, outlets) in Model.Owners)
+            {
+                <li><partial name="_OwnerChip" model="owner" /> <span class="muted">@outlets</span></li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="welcome-section">
+    <h2>How it works</h2>
+    <ol class="welcome-steps">
+        <li>
+            <h3>We read the feeds</h3>
+            <p>Every few minutes we check the public news feeds of @Model.OutletCount outlets, from national broadcasters to country weeklies.</p>
+        </li>
+        <li>
+            <h3>We group the same story</h3>
+            <p>Articles about the same event, from any outlet, are grouped into one story, so you see it once, not twenty times.</p>
+        </li>
+        <li>
+            <h3>We show who covered it</h3>
+            <p>Each story shows which ownership groups ran it and which didn't. Compare every outlet's headline side by side.</p>
+        </li>
+    </ol>
+</section>
+
+@if (Model.Example is { } example)
+{
+    <section class="welcome-section welcome-example">
+        <div>
+            <h2>Right now</h2>
+            <p class="muted">
+                The most written-about story at the moment. The bar shows one segment per ownership group: coloured if
+                they covered it, grey if they didn't.
+                @if (Model.BuiltUtc is { } built) { <text>Updated @Display.Ago(built).</text> }
+            </p>
+            <a class="button" asp-action="Index">See every story →</a>
+        </div>
+        <div class="welcome-example-card">
+            <partial name="_StoryCard" model="example" />
+        </div>
+    </section>
+}
+
+<section class="welcome-section">
+    <h2>What you can do</h2>
+    <div class="welcome-features">
+        <div>
+            <h3>Most written about</h3>
+            <p>The front page leads with the five stories covered by the most owners, and flags breaking news as it spreads.</p>
+        </div>
+        <div>
+            <h3>Local news first</h3>
+            <p>Pick your area on the map (@Model.AreaCount regions so far) and stories from outlets near you move to the top.</p>
+        </div>
+        <div>
+            <h3>Compare headlines</h3>
+            <p>Open any story to see each outlet's headline, grouped by owner. Same event, different framing.</p>
+        </div>
+        <div>
+            <h3>Filter by owner</h3>
+            <p>Choose one or more owners, or see the stories only they covered. Filter by topic, state or local outlets.</p>
+        </div>
+        <div>
+            <h3>Ownership, checked daily</h3>
+            <p>Every outlet's site is checked each morning to confirm who owns it, so sales and closures don't go unnoticed.</p>
+        </div>
+        <div>
+            <h3>Paywalls marked</h3>
+            <p>Outlets where most stories need a subscription are marked before you click through.</p>
+        </div>
+    </div>
+</section>
+
+<section class="welcome-section">
+    <h2>No account, no tracking</h2>
+    <ul class="welcome-privacy">
+        <li>No sign-up and no ads.</li>
+        <li>Your location, if you share it, is rounded to about 10 km and kept only in a cookie on your device.</li>
+        <li>We show headlines and short excerpts from the publishers' own feeds, and link to the original. All reporting belongs to them.</li>
+    </ul>
+</section>
+
+<section class="welcome-cta">
+    <h2>See who's telling today's news</h2>
+    <a class="button primary" asp-action="Index">Read today's news →</a>
+    <p class="muted small"><a asp-action="About">How this works</a> · <a asp-controller="Sources" asp-action="Index">Every outlet and its owner</a></p>
+</section>

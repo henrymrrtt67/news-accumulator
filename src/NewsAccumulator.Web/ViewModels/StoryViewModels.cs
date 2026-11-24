@@ -120,3 +120,18 @@ public sealed class OwnerProfileViewModel
     public required IReadOnlyList<Story> RecentStories { get; init; }
     public required int WindowHours { get; init; }
 }
+
+/// <summary>The welcome (landing) page: what the site does, with live numbers and a real example story.</summary>
+public sealed class WelcomeViewModel
+{
+    public required int OutletCount { get; init; }
+    public required int ArticleCount { get; init; }
+    /// <summary>Stories covered by two or more owners right now.</summary>
+    public required int SharedStoryCount { get; init; }
+    public required int AreaCount { get; init; }
+    /// <summary>Each owner and how many of our outlets it owns, most first.</summary>
+    public required IReadOnlyList<(OwnerGroup Owner, int Outlets)> Owners { get; init; }
+    /// <summary>The most written-about story right now, shown as an example; null before the first poll.</summary>
+    public Story? Example { get; init; }
+    public DateTime? BuiltUtc { get; init; }
+}
