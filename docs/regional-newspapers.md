@@ -29,6 +29,20 @@
 > Also added, though not regional papers: Koori Mail (national Indigenous newspaper, Lismore; nationwide), the
 > Central Land Council's news feed and Territory Q (NT business magazine, monthly). No feed found for a Darwin/Palmerston community paper, Land Rights
 > News or an ABC Darwin feed.
+>
+> **Victoria, added 24 Nov 2026:** Star News Group (Star Weekly via MMP Star, Star Mail, Pakenham Gazette, Ocean
+> Grove Voice, and through SA Today the Hamilton Spectator, Portland Observer, Sunraysia Daily and Gannawarra Times);
+> a new Times News Group owner (Geelong, Surf Coast, Bellarine, Armstrong Creek, Golden Plains, Ballarat, Bendigo and
+> McIvor Times, The Moorabool News); ACM's Stock & Land; and independents Latrobe Valley Express and Gippsland Times
+> (Latrobe Valley Express Partnership), Bairnsdale Advertiser, Lakes Post, Snowy River Mail, Phillip Island & San
+> Remo Advertiser and Corryong Courier (members-only, paywalled), Castlemaine Mail (Elliott Midland Newspapers),
+> Midland Express, Tarrangower Times, The North Central Review, Colac Herald and Nhill Free Press. Times News Group's
+> feeds start with stray whitespace; the feed parser now tolerates that. No feed (or blocked): McPherson Media's
+> papers (Shepparton News 403, Country News 403, Riverine Herald, Kyabram Free Press, Cobram Courier, Numurkah
+> Leader, Campaspe News, Euroa Gazette), Wangaratta Chronicle, Benalla Ensign, Mansfield Courier, Myrtleford Times /
+> Alpine Observer, Warragul & Drouin Gazette, Sentinel-Times, Star's Berwick/Cranbourne/Dandenong papers (Star
+> Community feed last updated 5 Oct), The Weekly Advertiser, Buloke Times, Geelong Independent, Swan Hill Guardian,
+> and the West Vic News and Wimmera Mallee News titles.
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
