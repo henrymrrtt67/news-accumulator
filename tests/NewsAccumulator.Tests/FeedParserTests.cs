@@ -4,6 +4,31 @@ namespace NewsAccumulator.Tests;
 
 public class FeedParserTests
 {
+    [Fact]
+    public void Resolves_relative_links_against_the_sites_address()
+    {
+        // Woroni's feed: <link>/words/…/</link>, with the site in the channel's own <link>.
+        var items = FeedParser.Parse("""<rss version="2.0"><channel><title>Woroni</title><link>https://www.woroni.com.au</link>"""
+            + """<item><title>The 12th Juror</title><link>/words/the-12th-juror/</link></item></channel></rss>""");
+        Assert.Equal("https://www.woroni.com.au/words/the-12th-juror/", Assert.Single(items).Url);
+    }
+
+    [Fact]
+    public void Falls_back_to_the_feed_address_for_relative_links()
+    {
+        var items = FeedParser.Parse("""<rss version="2.0"><channel><title>T</title>"""
+            + """<item><title>Story</title><link>/news/story</link></item></channel></rss>""", new Uri("https://example.com.au/feed/"));
+        Assert.Equal("https://example.com.au/news/story", Assert.Single(items).Url);
+    }
+
+    [Fact]
+    public void Absolute_links_are_left_alone()
+    {
+        var items = FeedParser.Parse("""<rss version="2.0"><channel><title>T</title><link>https://other.example</link>"""
+            + """<item><title>Story</title><link>https://example.com.au/a</link></item></channel></rss>""");
+        Assert.Equal("https://example.com.au/a", Assert.Single(items).Url);
+    }
+
     [Theory]
     [InlineData("\t")]               // Times News Group's feeds
     [InlineData("\n\n  ")]
