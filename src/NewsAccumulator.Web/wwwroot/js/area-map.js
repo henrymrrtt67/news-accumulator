@@ -78,6 +78,12 @@
 
   const zoomTo = (code) => {
     if (!pickable.has(code)) return;
+    // A state with only one area (the ACT: Canberra & region) has nothing to choose between: pick that area now.
+    const single = root.querySelector(`.state-button[data-single][data-state-target="${code}"]`);
+    if (single) {
+      location.replace(single.getAttribute("href"));
+      return;
+    }
     active = code;
     root.classList.add("zoomed");
     for (const p of states) p.classList.toggle("active", p.dataset.state === code);
@@ -108,7 +114,8 @@
     const code = target.dataset.state || target.dataset.stateTarget;
     if (code !== active) zoomTo(code);
   });
-  for (const b of root.querySelectorAll(".state-button")) b.addEventListener("click", () => zoomTo(b.dataset.stateTarget));
+  // Single-area states' buttons are links to that area (handled with the other area links below).
+  for (const b of root.querySelectorAll("button.state-button")) b.addEventListener("click", () => zoomTo(b.dataset.stateTarget));
   for (const b of root.querySelectorAll("[data-map-back]")) b.addEventListener("click", zoomOut);
   root.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && active) {

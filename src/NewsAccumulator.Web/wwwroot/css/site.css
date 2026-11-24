@@ -170,6 +170,9 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; padding: 0 1px; 
 .state-button:hover:not(:disabled) { border-color: var(--accent); }
 .state-button.current { border-color: var(--accent); }
 .state-button:disabled { opacity: .5; cursor: default; }
+a.state-button { text-decoration: none; }
+a.state-button:hover { text-decoration: none; }
+a.state-button .muted { font-size: 12px; text-align: right; }
 .map-back { font: inherit; font-size: 13.5px; color: var(--accent); background: none; border: 0; padding: 0; margin: 0 0 6px; cursor: pointer; }
 .region-list { max-height: 300px; overflow-y: auto; columns: 2; column-gap: 12px; }
 .region-list li { break-inside: avoid; }

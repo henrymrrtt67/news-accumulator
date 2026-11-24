@@ -49,9 +49,21 @@
                 @foreach (var state in Model.MapStates)
                 {
                     <li>
-                        <button type="button" class="state-button @(currentStates.Contains(state.Code) ? "current" : "")" data-state-target="@state.Code" disabled="@(state.Regions.Count == 0)">
-                            @state.Name <span class="muted">@state.Regions.Count</span>
-                        </button>
+                        @if (state.Regions.Count == 1)
+                        {
+                            // Only one area (e.g. the ACT: Canberra & region), so choosing the state chooses that area.
+                            var only = state.Regions[0];
+                            <a class="state-button @(currentStates.Contains(state.Code) ? "current" : "")" href="@Near(only)" data-state-target="@state.Code" data-single
+                               data-region="@only.Name" title="See @only.Name news first">
+                                @state.Name <span class="muted">@only.Name</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button" class="state-button @(currentStates.Contains(state.Code) ? "current" : "")" data-state-target="@state.Code" disabled="@(state.Regions.Count == 0)">
+                                @state.Name <span class="muted">@state.Regions.Count</span>
+                            </button>
+                        }
                     </li>
                 }
             </ul>
