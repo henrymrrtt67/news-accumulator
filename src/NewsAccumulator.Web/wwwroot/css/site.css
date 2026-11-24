@@ -13,6 +13,11 @@
   --radius: 10px;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Headlines: Trade Gothic where available (installed, or licensed web-font files added in /fonts; see README),
+     otherwise Archivo, a free grotesque with a similar feel. */
+  --headline: "Trade Gothic Next", "Trade Gothic LT Std", "Trade Gothic", Archivo, "Helvetica Neue", Arial, sans-serif;
+  /* Story meta lines, outlet names and summaries. */
+  --meta: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 
@@ -47,7 +52,11 @@ body {
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0; }
+h1, h2, h3 { font-family: var(--headline); line-height: 1.2; margin: 0; letter-spacing: -0.005em; }
+
+/* Story meta (category · outlets · owners · time), outlet names and summaries, on cards and story pages. */
+.story-meta, .story-summary, .story-foot, .matched-from, .near-label,
+.story-header > p, .headline-meta, .headline > p, .also-ran, .shared-note, .closest { font-family: var(--meta); }
 .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 main.wrap { flex: 1; padding-bottom: 48px; }
 .muted { color: var(--muted); }
