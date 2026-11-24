@@ -115,6 +115,9 @@ public sealed class FeedPollingService(
             if (existing.TryGetValue(item.Url, out var article))
             {
                 article.LastSeenUtc = now;
+                // Stored under an id this outlet used to have (before outlets were merged): move it to the current id.
+                if (article.SourceId != result.Source.Id && result.Source.FormerIds?.Contains(article.SourceId, StringComparer.OrdinalIgnoreCase) == true)
+                    article.SourceId = result.Source.Id;
                 article.Title = item.Title;            // headlines get rewritten; keep the latest
                 if (item.Summary.Length > 0) article.Summary = item.Summary;
                 if (item.Categories.Count > 0) article.FeedTags = Categoriser.JoinTags(item.Categories);

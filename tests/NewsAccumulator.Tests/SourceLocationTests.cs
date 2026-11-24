@@ -29,7 +29,7 @@ public class SourceLocationTests
 
     [Theory]
     [InlineData("abc-top")]
-    [InlineData("sbs-top")]
+    [InlineData("sbs-news")]
     [InlineData("7news")]
     [InlineData("guardian-au")]
     [InlineData("afr")]

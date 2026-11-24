@@ -14,13 +14,17 @@ public sealed class SourceCatalog
 
     public IEnumerable<SourceDefinition> EnabledSources => Sources.Where(s => s.Enabled);
 
+    /// <summary>
+    /// The source with this id, or the one that took it over (<see cref="SourceDefinition.FormerIds"/>), so articles
+    /// stored under a merged outlet's old id still show under the merged outlet.
+    /// </summary>
     public SourceDefinition? FindSource(string id) =>
-        Sources.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        Sources.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+        ?? Sources.FirstOrDefault(s => s.FormerIds?.Contains(id, StringComparer.OrdinalIgnoreCase) == true);
 
     public OwnerGroup? FindOwner(string key) =>
         Owners.FirstOrDefault(o => o.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Owners that have at least one enabled feed, in catalogue order.</summary>
     /// <summary>
     /// Owners we list but can't read: they have outlets in the catalogue, none of them enabled (e.g. News Corp, whose
     /// sites block feed readers). Shown as "not tracked" so their absence isn't read as "didn't cover it".
@@ -28,6 +32,7 @@ public sealed class SourceCatalog
     public IEnumerable<OwnerGroup> UntrackedOwners =>
         Owners.Where(o => o.Profile && Sources.Any(s => s.Owner == o.Key) && !EnabledSources.Any(s => s.Owner == o.Key));
 
+    /// <summary>Owners that have at least one enabled feed, in catalogue order.</summary>
     public IEnumerable<OwnerGroup> ActiveOwners =>
         Owners.Where(o => EnabledSources.Any(s => s.Owner == o.Key));
 
@@ -78,6 +83,19 @@ public sealed class SourceCatalog
         }
         foreach (var dup in Sources.GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             errors.Add($"Source id '{dup.Key}' is used more than once.");
+        // Merged outlets: a former id can't still be in use, or belong to two outlets; extra feeds must be web URLs.
+        var ids = Sources.Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var s in Sources)
+        {
+            foreach (var former in s.FormerIds ?? [])
+                if (ids.Contains(former))
+                    errors.Add($"{s.Id}: former id '{former}' is still used by another source.");
+            foreach (var url in s.ExtraFeedUrls ?? [])
+                if (!IsWebUrl(url))
+                    errors.Add($"{s.Id}: extra feed '{url}' must be an https URL.");
+        }
+        foreach (var dup in Sources.SelectMany(s => s.FormerIds ?? []).GroupBy(x => x, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+            errors.Add($"Former id '{dup.Key}' is claimed by more than one source.");
         return errors;
     }
 }
@@ -161,6 +179,18 @@ public sealed class SourceDefinition
             ? IsNationwide
             : States.Contains(key, StringComparer.OrdinalIgnoreCase);
     public string FeedUrl { get; set; } = "";
+
+    /// <summary>
+    /// More feeds from the same outlet (e.g. SBS's top stories and its Australia section), read as one outlet.
+    /// An article in several of its feeds is stored once.
+    /// </summary>
+    public List<string>? ExtraFeedUrls { get; set; }
+
+    /// <summary>Every feed this outlet is read from: <see cref="FeedUrl"/>, then <see cref="ExtraFeedUrls"/>.</summary>
+    public IEnumerable<string> AllFeedUrls => ExtraFeedUrls is { Count: > 0 } extra ? [FeedUrl, .. extra] : [FeedUrl];
+
+    /// <summary>Ids this outlet used to have (e.g. before two outlets were merged), so their stored articles stay with it.</summary>
+    public List<string>? FormerIds { get; set; }
     public bool Enabled { get; set; } = true;
     public string? Note { get; set; }
 
