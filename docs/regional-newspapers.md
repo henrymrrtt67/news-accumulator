@@ -3,6 +3,14 @@
 > **Update 24 Nov 2026:** the papers in section 1 have been added to `sources.json`, except Cootamundra Herald,
 > Eastern Riverina Chronicle and Harden Express (no stories since October), Bunbury Mail (same feed as Mandurah
 > Mail), and the outer-metro St George & Sutherland Shire Leader and Redland City Bulletin.
+>
+> **South Australia, added 24 Nov 2026:** Star News Group's SA papers with feeds (Port Lincoln Times, Whyalla News,
+> Transcontinental, Murray Valley Standard, Victor Harbor Times, Border Watch, Plains Producer, Border Chronicle,
+> The Islander) under a new Star News Group owner; Murray Pioneer, Yorke Peninsula Country Times and Southern Argus
+> (independent, members-only articles); ABC Adelaide; and ACM's Stock Journal. Not usable: The Advertiser (News
+> Corp blocks feed readers), InDaily (moved to indailysa.com.au, no feed), and The Bunyip, Naracoorte News, Northern
+> Argus, Barossa & Light Herald, Port Pirie Recorder, Flinders News, West Coast Sentinel, Coastal Leader and Eyre
+> Peninsula Tribune (no feed of their own).
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
