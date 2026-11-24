@@ -42,7 +42,7 @@
             {
                 var f = Model.MostCovered[i];
                 var s = f.Story;
-                <li class="featured-card @(i == 0 ? "hero" : "")">
+                <li class="featured-card @(i == 0 ? "hero" : "")" style="--c:@s.Lead.Owner.Colour">
                     <span class="featured-rank" aria-hidden="true">@(i + 1)</span>
                     <div class="featured-body">
                         <p class="featured-meta">

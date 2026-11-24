@@ -237,10 +237,12 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 .breaking-headline a, .featured-headline a { color: var(--text); }
 .breaking-meta { grid-column: 2; margin: 0; font-family: var(--meta); font-size: 12.5px; color: var(--muted); }
 .featured-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
-.featured-card { display: flex; gap: 10px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
-.featured-card.hero { grid-column: 1 / -1; padding-top: 0; border-top: 0; padding-bottom: 6px; }
-.featured-rank { font-family: var(--headline); font-size: 26px; font-weight: 700; line-height: 1; color: var(--muted); min-width: 18px; }
-.featured-card.hero .featured-rank { font-size: 44px; color: var(--text); }
+/* The rank number is the featured stories' visual (no photos: see About). Underlined in the lead outlet's owner colour. */
+.featured-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.featured-card.hero { grid-column: 1 / -1; flex-direction: row; align-items: flex-start; gap: 26px; padding: 4px 0 14px; border-top: 0; }
+.featured-rank { font-family: var(--headline); font-size: 84px; font-weight: 700; line-height: .82; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  color: var(--text); padding-bottom: 8px; border-bottom: 5px solid var(--c, var(--line)); align-self: flex-start; }
+.featured-card.hero .featured-rank { font-size: 170px; line-height: .8; padding-bottom: 12px; border-bottom-width: 8px; }
 .featured-body { min-width: 0; flex: 1; }
 .featured-meta { margin: 0 0 4px; font-family: var(--meta); font-size: 12px; color: var(--muted); }
 .featured-meta .breaking-label { margin-right: 4px; }
@@ -251,6 +253,10 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 @media (max-width: 520px) {
   .featured-list { grid-template-columns: 1fr; }
   .featured-card.hero .featured-headline { font-size: 22px; }
+  .featured-card.hero { gap: 16px; }
+  .featured-card.hero .featured-rank { font-size: 96px; border-bottom-width: 6px; }
+  .featured-card:not(.hero) { flex-direction: row; gap: 14px; }
+  .featured-rank { font-size: 56px; }
   .breaking { grid-template-columns: 1fr; }
   .breaking-meta { grid-column: 1; }
 }
