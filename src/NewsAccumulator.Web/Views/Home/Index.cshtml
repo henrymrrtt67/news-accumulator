@@ -29,22 +29,6 @@
         so you can see who's covering what and who isn't.
     </p>
 
-    <form method="get" asp-action="Index" class="search" role="search">
-        <label for="q" class="visually-hidden">Search headlines</label>
-        <input id="q" name="q" type="search" value="@q" maxlength="@HeadlineSearch.MaxQueryLength"
-               placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
-        @if (Model.OwnerParam is not null) { <input type="hidden" name="owner" value="@Model.OwnerParam" /> }
-        @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
-        @if (Model.LocalOnly) { <input type="hidden" name="local" value="true" /> }
-        @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
-        @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
-        <button type="submit">Search</button>
-        @if (q is not null)
-        {
-            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly">Clear</a>
-        }
-    </form>
-
     @* Near me: on page load the browser is asked for the reader's location (near-me.js). If it's found, stories
        from the closest outlets move up; if not, the feed keeps its usual order unless the reader picks an area. *@
     @{
@@ -91,6 +75,22 @@
         @{ ViewData["ReturnUrl"] = returnUrl; }
         <partial name="_AreaMap" model="Model" />
     </div>
+
+    <form method="get" asp-action="Index" class="search" role="search">
+        <label for="q" class="visually-hidden">Search headlines</label>
+        <input id="q" name="q" type="search" value="@q" maxlength="@HeadlineSearch.MaxQueryLength"
+               placeholder="Search headlines, e.g. interest rates or &quot;state of origin&quot;" autocomplete="off" />
+        @if (Model.OwnerParam is not null) { <input type="hidden" name="owner" value="@Model.OwnerParam" /> }
+        @if (loc is not null) { <input type="hidden" name="location" value="@loc" /> }
+        @if (Model.LocalOnly) { <input type="hidden" name="local" value="true" /> }
+        @if (categorySlug is not null) { <input type="hidden" name="category" value="@categorySlug" /> }
+        @if (subSlug is not null) { <input type="hidden" name="sub" value="@subSlug" /> }
+        <button type="submit">Search</button>
+        @if (q is not null)
+        {
+            <a class="clear" asp-action="Index" asp-route-owner="@Model.OwnerParam" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly">Clear</a>
+        }
+    </form>
 </section>
 
 @section Head {
