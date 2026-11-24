@@ -93,6 +93,11 @@
     </form>
 </section>
 
+@if (!Model.Featured.IsEmpty)
+{
+    <partial name="_Featured" model="Model.Featured" />
+}
+
 @section Head {
     @* Hold the first paint until the story list is parsed, so the transition can match cards on both pages. *@
     <link rel="expect" href="#story-list" blocking="render" />

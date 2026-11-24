@@ -1,0 +1,71 @@
+@model FeaturedSet
+@* The featured space on the front page: breaking stories, then the five most written-about stories across owners. *@
+@{
+    async Task Headline(Story s)
+    {
+        if (s.Articles.Count > 1)
+        {
+            <a asp-controller="Home" asp-action="Story" asp-route-id="@s.Id">@s.Lead.Title</a>
+        }
+        else
+        {
+            <a href="@s.Lead.Url" target="_blank" rel="noopener">@s.Lead.Title</a>
+        }
+    }
+    async Task Coverage(Story s)
+    {
+        <span>@Display.Plural(s.CoveredBy.Count, "owner") · @Display.Plural(s.Articles.Count, "article")</span>
+    }
+}
+<section class="featured" aria-labelledby="featured-title">
+    <h2 id="featured-title" class="featured-title">Featured</h2>
+
+    @foreach (var f in Model.Breaking)
+    {
+        var s = f.Story;
+        <article class="breaking">
+            <span class="breaking-label">Breaking</span>
+            <h3 class="breaking-headline">@{ await Headline(s); }</h3>
+            <p class="breaking-meta">
+                First reported by @s.First.Source.Name
+                <time datetime="@Display.Iso(s.First.PublishedUtc)" title="@Display.Local(s.First.PublishedUtc)">@Display.Ago(s.First.PublishedUtc)</time>
+                · @{ await Coverage(s); }
+            </p>
+        </article>
+    }
+
+    @if (Model.MostCovered.Count > 0)
+    {
+        <p class="featured-sub">Most written about: the stories covered by the most ownership groups.</p>
+        <ol class="featured-list">
+            @for (var i = 0; i < Model.MostCovered.Count; i++)
+            {
+                var f = Model.MostCovered[i];
+                var s = f.Story;
+                <li class="featured-card @(i == 0 ? "hero" : "")">
+                    <span class="featured-rank" aria-hidden="true">@(i + 1)</span>
+                    <div class="featured-body">
+                        <p class="featured-meta">
+                            @if (f.Breaking) { <span class="breaking-label">Breaking</span> }
+                            <span class="cat-label cat-@Categoriser.Slug(s.Category)">@Categoriser.DisplayName(s.Category)</span>
+                            · @{ await Coverage(s); }
+                            · <time datetime="@Display.Iso(s.LatestUtc)" title="@Display.Local(s.LatestUtc)">@Display.Ago(s.LatestUtc)</time>
+                        </p>
+                        <h3 class="featured-headline">@{ await Headline(s); }</h3>
+                        @if (i == 0 && !string.IsNullOrEmpty(s.Lead.Summary))
+                        {
+                            <p class="story-summary">@s.Lead.Summary</p>
+                        }
+                        <partial name="_CoverageStrip" model="s" />
+                        @if (i == 0)
+                        {
+                            <div class="chips">
+                                @foreach (var owner in s.CoveredBy) { <partial name="_OwnerChip" model="owner" /> }
+                            </div>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+</section>
