@@ -28,8 +28,30 @@ public static partial class FeedParser
             XmlResolver = null,
             IgnoreComments = true,
         };
-        using var reader = XmlReader.Create(xml, settings);
+        using var trimmed = SkipLeadingWhitespace(xml);
+        using var reader = XmlReader.Create(trimmed, settings);
         return Parse(XDocument.Load(reader));
+    }
+
+    /// <summary>
+    /// Some feeds (WordPress sites with a misbehaving plugin, e.g. Times News Group's) send whitespace before the
+    /// &lt;?xml declaration, which strict XML parsers reject. Browsers and feed readers ignore it, so we do too.
+    /// A byte-order mark is kept only if it's the very first thing, where the parser expects it.
+    /// </summary>
+    private static MemoryStream SkipLeadingWhitespace(Stream xml)
+    {
+        var buffer = new MemoryStream();
+        xml.CopyTo(buffer);
+        var bytes = buffer.GetBuffer();
+        var length = (int)buffer.Length;
+        var start = 0;
+        while (start < length)
+        {
+            if (bytes[start] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n') start++;
+            else if (start > 0 && start + 2 < length && bytes[start] == 0xEF && bytes[start + 1] == 0xBB && bytes[start + 2] == 0xBF) start += 3;
+            else break;
+        }
+        return new MemoryStream(bytes, start, length - start, writable: false);
     }
 
     public static IReadOnlyList<FeedItem> Parse(string xml)

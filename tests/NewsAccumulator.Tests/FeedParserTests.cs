@@ -4,6 +4,18 @@ namespace NewsAccumulator.Tests;
 
 public class FeedParserTests
 {
+    [Theory]
+    [InlineData("\t")]               // Times News Group's feeds
+    [InlineData("\n\n  ")]
+    [InlineData("﻿")]           // byte-order mark first: allowed by XML anyway
+    [InlineData("\r\n﻿")]       // whitespace, then a byte-order mark
+    public void Tolerates_whitespace_before_the_xml_declaration(string prefix)
+    {
+        var items = FeedParser.Parse(prefix + """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>T</title>"""
+            + """<item><title>Hello</title><link>https://example.com/a</link><pubDate>Tue, 24 Nov 2026 04:00:24 +0000</pubDate></item></channel></rss>""");
+        Assert.Equal("Hello", Assert.Single(items).Title);
+    }
+
     [Fact]
     public void Parses_rss_items_with_html_descriptions()
     {
