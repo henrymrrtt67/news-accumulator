@@ -1,0 +1,30 @@
+# Tells the browser extension's repo that sources.json changed, so its "Sync sources from the app" workflow
+# rebuilds the extension's outlet data and opens a pull request there.
+# Needs the EXTENSION_DISPATCH_TOKEN secret: a token that can write to henrymrrtt67/news-accumulator-browser-extension.
+name: Notify the browser extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/NewsAccumulator.Web/sources.json
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send sources-updated to the extension repo
+        env:
+          GH_TOKEN: ${{ secrets.EXTENSION_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::EXTENSION_DISPATCH_TOKEN isn't set, so the extension wasn't told. Its daily sync will still pick this up."
+            exit 0
+          fi
+          gh api repos/henrymrrtt67/news-accumulator-browser-extension/dispatches \
+            -f event_type=sources-updated \
+            -F "client_payload[commit]=${{ github.sha }}"
+          echo "Sent. See the extension repo's Actions tab."
