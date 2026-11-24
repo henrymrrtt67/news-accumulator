@@ -23,6 +23,10 @@
         "Website": "https://www.acm.media/",
         "About": "ACM is Australia’s leading regional and rural digital media company evolving to meet the needs of the modern news consumer.",
         "AboutSource": "https://www.acm.media/" },
+      { "Key": "starnews", "OwnershipMarkers": ["SA Today Pty Ltd", "Star News Group", "starnewsgroup"], "Name": "Star News Group", "Kind": "Commercial", "Colour": "#8c6d1f", "Description": "Family-owned publisher of local papers in Victoria and, since December 2022, the former ACM papers in South Australia (published by its company SA Today).",
+        "Website": "https://starnewsgroup.com.au/",
+        "About": "Star News Group engages audiences through the publication of relevant local content that enable businesses and individuals to connect with targeted audiences effectively and efficiently.",
+        "AboutSource": "https://starnewsgroup.com.au/" },
       { "Key": "guardian", "OwnershipMarkers": ["Guardian News & Media"],     "Name": "Guardian Media Group",        "Kind": "Trust-owned",         "Colour": "#0b7285", "Description": "Owned by the Scott Trust. Publishes Guardian Australia.",
         "Website": "https://www.theguardian.com/about" },
       { "Key": "conversation", "OwnershipMarkers": ["The Conversation Media Group"], "Name": "The Conversation",            "Kind": "Not-for-profit",      "Colour": "#2b8a3e", "Description": "Academic-written journalism, published under Creative Commons.",
@@ -126,7 +130,24 @@
       { "Id": "reneweconomy",      "Name": "RenewEconomy",           "Owner": "independent",  "Location": "Nationwide", "FeedUrl": "https://reneweconomy.com.au/feed/", "OwnershipMarkers": ["RenewEconomy"], "WindowHours": 168 },
       { "Id": "riotact",           "Name": "Region Canberra (RiotACT)", "Owner": "independent", "Location": "Canberra & region", "States": ["ACT"], "Latitude": -35.28, "Longitude": 149.13,    "FeedUrl": "https://the-riotact.com/feed", "SiteUrl": "https://region.com.au/", "OwnershipMarkers": ["Region Group"] },
 
-      { "Id": "red-flag",          "Name": "Red Flag",               "Owner": "socialist-alternative", "Location": "Nationwide", "FeedUrl": "https://redflag.org.au/rss/", "WindowHours": 168 },
+      { "Id": "abc-adelaide",       "Name": "ABC News — Adelaide",         "Owner": "abc",          "Location": "Adelaide & South Australia", "States": ["SA"], "Latitude": -34.93, "Longitude": 138.60, "FeedUrl": "https://www.abc.net.au/news/feed/8057540/rss.xml" },
+      { "Id": "stock-journal",      "Name": "Stock Journal",               "Owner": "acm",          "Location": "Rural South Australia", "States": ["SA"], "FeedUrl": "https://www.stockjournal.com.au/rss.xml", "WindowHours": 168, "Paywalled": true },
+
+      { "Id": "port-lincoln-times", "Name": "Port Lincoln Times",          "Owner": "starnews",     "Location": "Port Lincoln & Eyre Peninsula", "States": ["SA"], "Latitude": -34.72, "Longitude": 135.86, "FeedUrl": "https://portlincolntimes.com.au/feed/", "WindowHours": 168 },
+      { "Id": "whyalla-news",       "Name": "The Whyalla News",            "Owner": "starnews",     "Location": "Whyalla", "States": ["SA"], "Latitude": -33.03, "Longitude": 137.58, "FeedUrl": "https://whyallanewsonline.com.au/feed/", "WindowHours": 168 },
+      { "Id": "transcontinental",   "Name": "The Transcontinental",        "Owner": "starnews",     "Location": "Port Augusta & the Upper Spencer Gulf", "States": ["SA"], "Latitude": -32.49, "Longitude": 137.77, "FeedUrl": "https://transcontinental.com.au/feed/", "WindowHours": 168 },
+      { "Id": "murray-valley-standard", "Name": "The Murray Valley Standard", "Owner": "starnews",   "Location": "Murray Bridge & the Murraylands", "States": ["SA"], "Latitude": -35.12, "Longitude": 139.27, "FeedUrl": "https://murrayvalleystandard.com.au/feed/", "WindowHours": 168 },
+      { "Id": "victor-harbor-times", "Name": "The Victor Harbor Times",    "Owner": "starnews",     "Location": "Victor Harbor & the Fleurieu Peninsula", "States": ["SA"], "Latitude": -35.55, "Longitude": 138.62, "FeedUrl": "https://victorharbortimes.com.au/feed/", "WindowHours": 168 },
+      { "Id": "border-watch",       "Name": "The Border Watch",            "Owner": "starnews",     "Location": "Mount Gambier & the Limestone Coast", "States": ["SA"], "Latitude": -37.83, "Longitude": 140.78, "FeedUrl": "https://borderwatch.com.au/feed/", "WindowHours": 168 },
+      { "Id": "plains-producer",    "Name": "Plains Producer",             "Owner": "starnews",     "Location": "Balaklava & the Adelaide Plains", "States": ["SA"], "Latitude": -34.15, "Longitude": 138.41, "FeedUrl": "https://plainsproducer.com.au/feed/", "WindowHours": 168 },
+      { "Id": "border-chronicle",   "Name": "Border Chronicle",            "Owner": "starnews",     "Location": "Bordertown & the Tatiara", "States": ["SA"], "Latitude": -36.31, "Longitude": 140.77, "FeedUrl": "https://borderchronicle.com.au/feed/", "WindowHours": 168 },
+      { "Id": "the-islander",       "Name": "The Islander",                "Owner": "starnews",     "Location": "Kangaroo Island", "States": ["SA"], "Latitude": -35.66, "Longitude": 137.64, "FeedUrl": "https://theislanderonline.com.au/feed/", "WindowHours": 168 },
+
+      { "Id": "murray-pioneer",     "Name": "Murray Pioneer",              "Owner": "independent",  "Location": "Renmark & the Riverland", "States": ["SA"], "Latitude": -34.18, "Longitude": 140.75, "FeedUrl": "https://www.murraypioneer.com.au/rss/", "OwnershipMarkers": ["Murray Pioneer"], "WindowHours": 168, "Paywalled": true },
+      { "Id": "ypct",               "Name": "Yorke Peninsula Country Times", "Owner": "independent", "Location": "Kadina & Yorke Peninsula", "States": ["SA"], "Latitude": -33.96, "Longitude": 137.72, "FeedUrl": "https://www.ypct.com.au/rss/", "OwnershipMarkers": ["Yorke Peninsula Country Times"], "WindowHours": 168, "Paywalled": true },
+      { "Id": "southern-argus",     "Name": "The Southern Argus",          "Owner": "independent",  "Location": "Strathalbyn", "States": ["SA"], "Latitude": -35.26, "Longitude": 138.89, "FeedUrl": "https://www.southernargus.com.au/rss/", "OwnershipMarkers": ["Southern Argus"], "WindowHours": 168, "Paywalled": true },
+
+      { "Id": "red-flag",         "Name": "Red Flag",               "Owner": "socialist-alternative", "Location": "Nationwide", "FeedUrl": "https://redflag.org.au/rss/", "WindowHours": 168 },
 
       { "Id": "news-com-au",       "Name": "news.com.au",            "Owner": "newscorp",     "Location": "Nationwide", "FeedUrl": "https://www.news.com.au/feed/",          "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403). Needs a licensing arrangement or an aggregator API." },
       { "Id": "the-australian",    "Name": "The Australian",         "Owner": "newscorp",     "Location": "Nationwide", "FeedUrl": "https://www.theaustralian.com.au/feed/", "Enabled": false, "Note": "Blocks automated feed readers (HTTP 403)." },
