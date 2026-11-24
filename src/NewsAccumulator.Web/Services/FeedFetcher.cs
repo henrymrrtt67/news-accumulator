@@ -34,7 +34,7 @@ public sealed class FeedFetcher(HttpClient http, ILogger<FeedFetcher> log)
                 return ([], $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
 
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
-            var items = FeedParser.Parse(stream);
+            var items = FeedParser.Parse(stream, response.RequestMessage?.RequestUri ?? new Uri(url));
             return (items, items.Count == 0 ? "Feed contained no items" : null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)

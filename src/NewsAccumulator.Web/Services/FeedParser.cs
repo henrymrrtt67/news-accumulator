@@ -20,7 +20,8 @@ public static partial class FeedParser
 {
     public const int MaxSummaryLength = 280;
 
-    public static IReadOnlyList<FeedItem> Parse(Stream xml)
+    /// <param name="feedUrl">Where the feed came from, used to resolve relative article links if the feed doesn't give its site's address.</param>
+    public static IReadOnlyList<FeedItem> Parse(Stream xml, Uri? feedUrl = null)
     {
         var settings = new XmlReaderSettings
         {
@@ -30,7 +31,7 @@ public static partial class FeedParser
         };
         using var trimmed = SkipLeadingWhitespace(xml);
         using var reader = XmlReader.Create(trimmed, settings);
-        return Parse(XDocument.Load(reader));
+        return Parse(XDocument.Load(reader), feedUrl);
     }
 
     /// <summary>
@@ -54,23 +55,29 @@ public static partial class FeedParser
         return new MemoryStream(bytes, start, length - start, writable: false);
     }
 
-    public static IReadOnlyList<FeedItem> Parse(string xml)
+    public static IReadOnlyList<FeedItem> Parse(string xml, Uri? feedUrl = null)
     {
         using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml));
-        return Parse(stream);
+        return Parse(stream, feedUrl);
     }
 
-    public static IReadOnlyList<FeedItem> Parse(XDocument doc)
+    public static IReadOnlyList<FeedItem> Parse(XDocument doc, Uri? feedUrl = null)
     {
         var root = doc.Root ?? throw new FormatException("Feed has no root element.");
         var isAtom = root.Name.LocalName == "feed";
         var entries = root.Descendants().Where(e => e.Name.LocalName == (isAtom ? "entry" : "item"));
+        // Base for relative article links (e.g. Woroni's "/words/…"): the site address the feed gives, else the feed's own URL.
+        var siteLink = isAtom ? AtomLink(root) : root.Elements().FirstOrDefault(c => c.Name.LocalName == "channel") is { } channel ? Child(channel, "link") : null;
+        var baseUri = Uri.TryCreate(siteLink, UriKind.Absolute, out var site) && site.Scheme.StartsWith("http") ? site : feedUrl;
 
         var items = new List<FeedItem>();
         foreach (var e in entries)
         {
             var title = TextTools.ToPlainText(Child(e, "title"));
             var url = isAtom ? AtomLink(e) : Child(e, "link") ?? PermalinkGuid(e);
+            if (url is not null && baseUri is not null && !Uri.IsWellFormedUriString(url, UriKind.Absolute)
+                && Uri.TryCreate(baseUri, url, out var resolved))
+                url = resolved.ToString();
             url = TextTools.NormaliseUrl(url);
             if (string.IsNullOrWhiteSpace(title) || url is null) continue;
 
