@@ -21,6 +21,13 @@ public sealed class SourceCatalog
         Owners.FirstOrDefault(o => o.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Owners that have at least one enabled feed, in catalogue order.</summary>
+    /// <summary>
+    /// Owners we list but can't read: they have outlets in the catalogue, none of them enabled (e.g. News Corp, whose
+    /// sites block feed readers). Shown as "not tracked" so their absence isn't read as "didn't cover it".
+    /// </summary>
+    public IEnumerable<OwnerGroup> UntrackedOwners =>
+        Owners.Where(o => o.Profile && Sources.Any(s => s.Owner == o.Key) && !EnabledSources.Any(s => s.Owner == o.Key));
+
     public IEnumerable<OwnerGroup> ActiveOwners =>
         Owners.Where(o => EnabledSources.Any(s => s.Owner == o.Key));
 
@@ -118,6 +125,12 @@ public sealed class OwnerGroup
     /// confirm each outlet still belongs to this owner. Case-insensitive.
     /// </summary>
     public List<string> OwnershipMarkers { get; set; } = [];
+
+    /// <summary>Why none of this owner's outlets can be read, shown wherever it's marked "not tracked".</summary>
+    public string? UntrackedReason { get; set; }
+
+    /// <summary>The reason, or a general one.</summary>
+    public string UntrackedText => UntrackedReason ?? $"None of {Name}'s outlets can be read automatically, so we can't see what it covers.";
 }
 
 public sealed class SourceDefinition
