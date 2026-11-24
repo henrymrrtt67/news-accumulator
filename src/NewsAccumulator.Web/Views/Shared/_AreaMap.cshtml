@@ -1,0 +1,94 @@
+@model StoryListViewModel
+@using System.Globalization
+@{
+    // The area map: click a state to zoom in, then pick one of its areas (area-map.js). Every area is also a
+    // plain link to /near, so the lists work without JavaScript and for screen readers.
+    var returnUrl = (string)ViewData["ReturnUrl"]!;
+    var currentStates = Model.Near?.States ?? [];
+    var currentRegion = Model.Near?.Name;
+    string Near(MapRegion r) => Url.Action("Near", "Home", new { at = r.Value, mode = "manual", returnUrl })!;
+    static string N(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+    var (actX, actY) = MapProjection.Project(new GeoPoint(-35.31, 149.13));
+    const double calloutX = 948, calloutY = 760; // in the Tasman Sea, clear of the coast
+}
+<div class="area-map" data-area-map data-current-states="@string.Join(" ", currentStates)">
+    <div class="area-map-canvas">
+        <svg viewBox="0 0 @N(MapProjection.Width) @N(MapProjection.Height)" data-map-svg role="group"
+             aria-label="Map of Australia. Choose a state, then your area." focusable="false">
+            <partial name="_AustraliaMapPaths" />
+            @* ACT is a few pixels across at this size, so it also gets a callout to click. *@
+            <g class="act-callout" data-state-target="ACT" aria-hidden="true">
+                <line x1="@N(actX)" y1="@N(actY)" x2="@N(calloutX)" y2="@N(calloutY)" />
+                <circle cx="@N(calloutX)" cy="@N(calloutY)" r="30" />
+                <text x="@N(calloutX)" y="@N(calloutY)">ACT</text>
+            </g>
+            @foreach (var state in Model.MapStates)
+            {
+                <g class="regions" data-regions="@state.Code" hidden>
+                    @foreach (var r in state.Regions)
+                    {
+                        <a href="@Near(r)" class="region-dot @(r.Name == currentRegion ? "current" : "")" data-region="@r.Name" aria-label="@r.Name">
+                            <circle cx="@N(r.X)" cy="@N(r.Y)" r="6" />
+                            <title>@r.Name</title>
+                        </a>
+                    }
+                </g>
+            }
+        </svg>
+        <p class="area-map-tip" data-map-tip hidden></p>
+    </div>
+
+    <div class="area-map-panel">
+        <div class="area-panel" data-panel="national">
+            <h3>Choose your area</h3>
+            <p class="muted small">
+                Click a state to zoom in, then pick the area you want news from first.
+                @if (currentRegion is not null) { <text>You're set to <strong>@currentRegion</strong>.</text> }
+            </p>
+            <ul class="state-list" aria-label="States and territories">
+                @foreach (var state in Model.MapStates)
+                {
+                    <li>
+                        <button type="button" class="state-button @(currentStates.Contains(state.Code) ? "current" : "")" data-state-target="@state.Code" disabled="@(state.Regions.Count == 0)">
+                            @state.Name <span class="muted">@state.Regions.Count</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+        @foreach (var state in Model.MapStates)
+        {
+            <div class="area-panel" data-panel="@state.Code" hidden>
+                <button type="button" class="map-back" data-map-back>← Australia</button>
+                <h3>@state.Name</h3>
+                @if (state.Regions.Count == 0)
+                {
+                    <p class="muted small">We don't read any local outlets here yet.</p>
+                }
+                else
+                {
+                    <ul class="region-list">
+                        @foreach (var r in state.Regions)
+                        {
+                            <li>
+                                <a href="@Near(r)" data-region="@r.Name" class="@(r.Name == currentRegion ? "current" : "")" title="@string.Join(", ", r.Outlets)">@r.Name</a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+        <noscript>
+            @* Without JavaScript the map can't zoom, so every state's areas are listed here instead. *@
+            @foreach (var state in Model.MapStates.Where(s => s.Regions.Count > 0))
+            {
+                <details class="area-noscript">
+                    <summary>@state.Name</summary>
+                    <ul class="region-list">
+                        @foreach (var r in state.Regions) { <li><a href="@Near(r)">@r.Name</a></li> }
+                    </ul>
+                </details>
+            }
+        </noscript>
+    </div>
+</div>

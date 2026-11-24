@@ -130,10 +130,57 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; padding: 0 1px; 
 .near-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
 .near-status .pin { margin-right: -4px; }
 .near-status .near-action { font-size: 13px; }
-.near-status .near-pick select { max-width: 260px; padding: 4px 8px; font-size: 13.5px; }
-.near-pick { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.near-pick select, .near-pick button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .near-msg { flex-basis: 100%; margin: 0; }
+
+/* ---------- Area map (choose your area: click a state, then an area) ---------- */
+.area-map { flex-basis: 100%; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; font-family: var(--meta); }
+.area-map-canvas { position: relative; }
+.area-map svg { display: block; width: 100%; aspect-ratio: 1000 / 922; max-height: 380px; margin: 0 auto; --u: 1; }
+.area-map svg g[hidden] { display: none; } /* SVG ignores the hidden attribute by itself */
+.area-map .state { fill: var(--seg-off); stroke: var(--surface); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  cursor: pointer; transition: fill .15s, opacity .25s; }
+.area-map .state:hover { fill: color-mix(in srgb, var(--accent) 35%, var(--seg-off)); }
+.area-map .state.current { fill: color-mix(in srgb, var(--accent) 22%, var(--seg-off)); }
+.area-map .state.empty { cursor: default; }
+.area-map .state.empty:hover { fill: var(--seg-off); }
+.area-map.zoomed .state { opacity: .4; }
+.area-map.zoomed .state.active { opacity: 1; fill: color-mix(in srgb, var(--accent) 14%, var(--seg-off)); cursor: default; }
+.area-map .state-label { font: 600 calc(13px * var(--u)) var(--headline); fill: var(--muted); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.area-map.zoomed .state-label { display: none; }
+.act-callout { cursor: pointer; }
+.act-callout line { stroke: var(--muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.act-callout circle { fill: var(--seg-off); stroke: var(--muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.act-callout:hover circle { fill: color-mix(in srgb, var(--accent) 35%, var(--seg-off)); }
+.act-callout text { font: 600 calc(12px * var(--u)) var(--headline); fill: var(--muted); text-anchor: middle; dominant-baseline: middle; }
+.area-map.zoomed .act-callout { display: none; }
+.region-dot circle { r: calc(6px * var(--u)); fill: var(--accent); stroke: var(--surface); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: pointer; transition: r .12s; }
+.region-dot:hover circle, .region-dot:focus circle, .region-dot.hover circle { r: calc(9px * var(--u)); }
+.region-dot.current circle { fill: var(--ok); }
+.region-dot:focus { outline: none; }
+.region-dot:focus-visible circle { stroke: var(--text); }
+.area-map-tip { position: absolute; transform: translate(-50%, calc(-100% - 8px)); margin: 0; padding: 3px 8px; border-radius: 6px;
+  background: var(--text); color: var(--surface); font-size: 12.5px; white-space: nowrap; pointer-events: none; }
+.area-panel h3 { font-size: 17px; margin: 0 0 4px; }
+.area-panel > p { margin: 0 0 10px; }
+.state-list, .region-list { list-style: none; margin: 0; padding: 0; }
+.state-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.state-button { width: 100%; display: flex; justify-content: space-between; gap: 6px; text-align: left; font: inherit; font-size: 13.5px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; cursor: pointer; }
+.state-button:hover:not(:disabled) { border-color: var(--accent); }
+.state-button.current { border-color: var(--accent); }
+.state-button:disabled { opacity: .5; cursor: default; }
+.map-back { font: inherit; font-size: 13.5px; color: var(--accent); background: none; border: 0; padding: 0; margin: 0 0 6px; cursor: pointer; }
+.region-list { max-height: 300px; overflow-y: auto; columns: 2; column-gap: 12px; }
+.region-list li { break-inside: avoid; }
+.region-list a { display: block; padding: 3px 6px; border-radius: 6px; font-size: 13.5px; }
+.region-list a.hover, .region-list a:hover { background: var(--bg); }
+.region-list a.current { font-weight: 600; color: var(--ok); }
+.area-noscript summary { cursor: pointer; padding: 4px 0; }
+@media (max-width: 720px) {
+  .area-map { grid-template-columns: 1fr; }
+  .area-map svg { max-height: 320px; }
+}
 .near-msg:empty { display: none; }
 .near-label { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--ok); }
 .near-label.state { color: var(--muted); font-weight: 500; }

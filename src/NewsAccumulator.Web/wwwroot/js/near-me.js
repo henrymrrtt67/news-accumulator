@@ -14,11 +14,6 @@
   const go = (params) =>
     location.replace(`/near?${new URLSearchParams({ ...params, returnUrl })}`);
 
-  // Picking an area applies it straight away (the form also works without JavaScript).
-  bar.querySelector("[data-near-pick]")?.addEventListener("change", (e) => {
-    if (e.target.value) go({ at: e.target.value, mode: "manual" });
-  });
-
   // Only detect when nothing is stored yet, or to refresh an earlier detection.
   if (mode !== "none" && mode !== "auto") return;
 
