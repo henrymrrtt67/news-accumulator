@@ -96,7 +96,7 @@ Mandarin, InnovationAus and Port Macquarie News (about 2 stories a day or fewer)
 
 On page load the browser is asked for the reader's location (browsers only allow this on https or localhost).
 If it's found, local news is promoted; if not (blocked, unsupported, or plain http), the feed keeps its usual
-order unless the reader picks an area from the list. A picked area or "Turn off" is remembered and never
+order unless the reader picks an area on the map. A picked area or "Turn off" is remembered and never
 overridden by detection; a detected location is refreshed once per browser session, and dropped if location
 access is later blocked. The point is rounded to 0.1° (about 10 km) and kept only in a cookie for this site
 (`near` = `auto:lat:lon`, `manual:lat:lon` or `off`, 30 days); nothing is logged or stored on the server. Stories are then reordered, not
@@ -104,6 +104,14 @@ filtered: those covered by an outlet based within 150 km come first (closest out
 by an outlet in the reader's state (taken from the nearest outlet within 300 km), then everything else in the
 usual order. Limitation: ACM papers share network-wide stories, so a story can be labelled "Near you" because
 your local paper ran it, even if it happened elsewhere.
+
+**Area map.** The front page has a map of Australia for picking an area: click a state (or its button in the
+list) to zoom in, then click one of the dots or the area names beside the map; "← Australia" or Escape zooms back
+out. The areas are the `Location`s of local outlets with coordinates, so a new regional paper appears on the map
+automatically; one serving two states (e.g. Albury–Wodonga) is listed under both. Without JavaScript, each state's
+areas are listed as links instead. The state outlines in `Views/Shared/_AustraliaMapPaths.cshtml` are generated
+from Natural Earth's 1:50m states (public domain) by `node scripts/build-au-map.mjs`; its projection must match
+`Services/MapProjection.cs`, which a test checks.
 
 ### Daily ownership check
 
