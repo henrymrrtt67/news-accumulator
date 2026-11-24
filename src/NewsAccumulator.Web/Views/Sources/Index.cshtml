@@ -92,7 +92,12 @@
                 {
                     var extra = i >= VisibleOutlets ? "extra" : "";
                     <tr class="@(s.Source.Enabled ? "" : "disabled") @extra">
-                        <td>@s.Source.Name <partial name="_Paywall" model="s.Source" /></td>
+                        <td>@s.Source.Name
+                            @if (s.Source.ExtraFeedUrls is { Count: > 0 })
+                            {
+                                <span class="muted small" title="Read from @string.Join(" and ", s.Source.AllFeedUrls)">· @s.Source.AllFeedUrls.Count() feeds</span>
+                            }
+                            <partial name="_Paywall" model="s.Source" /></td>
                         <td>@s.Source.Location @if (!s.Source.IsNationwide) { <span class="muted small">· @string.Join("/", s.Source.States)</span> }</td>
                         <td class="num">@s.ArticleCount @if (s.Source.WindowHours is { } wh) { <span class="window muted small" title="Kept on the site for @(wh % 24 == 0 ? $"{wh / 24} days" : $"{wh} hours") because it publishes slowly">· @(wh % 24 == 0 ? $"{wh / 24}d" : $"{wh}h")</span> }</td>
                         <td>
