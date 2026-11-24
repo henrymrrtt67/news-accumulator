@@ -416,3 +416,15 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 .js .feeds[data-collapsible]:not(.expanded) tr.extra { display: none; }
 .show-more-outlets { margin-top: 8px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
 .show-more-outlets:hover { text-decoration: underline; }
+
+/* ---------- Owners we can't read (News Corp): shown as "not tracked", striped grey ---------- */
+.seg.untracked, .untracked-swatch {
+  background: repeating-linear-gradient(135deg, var(--seg-off) 0 3px, color-mix(in srgb, var(--muted) 45%, transparent) 3px 5px);
+}
+.untracked-swatch { display: inline-block; flex: none; width: 14px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.legend-item.untracked { color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.legend-item.untracked a { margin-left: 6px; font-size: 12px; }
+.untracked-note { display: flex; align-items: baseline; gap: 4px; margin: 10px 0 0; font-family: var(--meta); font-size: 13.5px; color: var(--muted); max-width: 760px; }
+.untracked-note strong { color: var(--text); font-weight: 600; }
+.welcome-share-legend .untracked { color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.untracked-caveat { margin: 12px 0 0; max-width: 700px; }

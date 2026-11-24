@@ -1,4 +1,5 @@
 ﻿@model StoryListViewModel
+@inject Microsoft.Extensions.Options.IOptions<SourceCatalog> Catalog
 @{
     // "ABC", "ABC and SBS", "ABC, SBS and Nine Entertainment"
     var ownerNames = Model.OwnerFilters.Count switch
@@ -204,6 +205,14 @@
            asp-action="Index" asp-route-view="@view" asp-route-owner="@Model.OwnerParamToggling(o.Key)" asp-route-exclusive="@exclusive" asp-route-category="@categorySlug" asp-route-sub="@subSlug" asp-route-location="@loc" asp-route-local="@localOnly" asp-route-q="@q">
             <partial name="_OwnerChip" model="o" />
         </a>
+    }
+    @* Owners we can't read, so their missing coverage isn't mistaken for not covering a story. *@
+    @foreach (var o in Catalog.Value.UntrackedOwners)
+    {
+        <span class="legend-item untracked" title="@o.UntrackedText">
+            <span class="untracked-swatch" aria-hidden="true"></span>@o.Name <span class="muted">· not tracked</span>
+            <a asp-action="About" fragment="gaps">why?</a>
+        </span>
     }
 </div>
 

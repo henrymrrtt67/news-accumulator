@@ -1,4 +1,5 @@
 @model Story
+@inject Microsoft.Extensions.Options.IOptions<SourceCatalog> Catalog
 @{
     ViewData["Title"] = Model.Lead.Title;
     var byOwner = Model.Articles
@@ -44,6 +45,13 @@
             {
                 <partial name="_OwnerChip" model="o" />
             }
+        </p>
+    }
+    @foreach (var o in Catalog.Value.UntrackedOwners)
+    {
+        <p class="untracked-note">
+            <span class="untracked-swatch" aria-hidden="true"></span>
+            <span><strong>@o.Name isn't tracked.</strong> @o.UntrackedText Whether it covered this story is unknown.</span>
         </p>
     }
 </header>

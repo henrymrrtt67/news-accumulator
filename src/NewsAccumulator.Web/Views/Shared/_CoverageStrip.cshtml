@@ -1,10 +1,20 @@
 @model Story
-@* One segment per active owner group: filled if that group covered the story. *@
+@inject Microsoft.Extensions.Options.IOptions<SourceCatalog> Catalog
+@* One segment per active owner group: filled if that group covered the story. Owners we can't read (e.g. News Corp)
+   get a hatched "not tracked" segment at the end, so their absence isn't read as "didn't cover it". *@
+@{
+    var untracked = Catalog.Value.UntrackedOwners.ToList();
+    var untrackedLabel = untracked.Count == 0 ? "" : $" Not tracked: {string.Join(", ", untracked.Select(o => o.Name))}.";
+}
 <div class="coverage" role="img"
-     aria-label="Covered by @string.Join(", ", Model.CoveredBy.Select(o => o.Name)). Not covered by @(Model.NotCoveredBy.Count == 0 ? "anyone else" : string.Join(", ", Model.NotCoveredBy.Select(o => o.Name)))">
+     aria-label="Covered by @string.Join(", ", Model.CoveredBy.Select(o => o.Name)). Not covered by @(Model.NotCoveredBy.Count == 0 ? "anyone else" : string.Join(", ", Model.NotCoveredBy.Select(o => o.Name))).@untrackedLabel">
     @foreach (var owner in Model.CoveredBy.Concat(Model.NotCoveredBy))
     {
         var covered = Model.CoveredBy.Contains(owner);
         <span class="seg @(covered ? "on" : "off")" style="--c:@owner.Colour" title="@owner.Name: @(covered ? "covered" : "not covered")"></span>
+    }
+    @foreach (var owner in untracked)
+    {
+        <span class="seg untracked" title="@owner.Name: not tracked. @owner.UntrackedText"></span>
     }
 </div>

@@ -1,4 +1,5 @@
 @model WelcomeViewModel
+@inject Microsoft.Extensions.Options.IOptions<SourceCatalog> Catalog
 @{
     ViewData["Title"] = "Welcome";
     var totalOutlets = Math.Max(1, Model.OutletCount);
@@ -47,7 +48,18 @@
             {
                 <li><partial name="_OwnerChip" model="owner" /> <span class="muted">@outlets</span></li>
             }
+            @foreach (var owner in Catalog.Value.UntrackedOwners)
+            {
+                <li class="untracked" title="@owner.UntrackedText"><span class="untracked-swatch" aria-hidden="true"></span>@owner.Name <span class="muted">not tracked</span></li>
+            }
         </ul>
+        @foreach (var owner in Catalog.Value.UntrackedOwners)
+        {
+            <p class="muted small untracked-caveat">
+                Not counted: <strong>@owner.Name</strong>. @owner.UntrackedText
+                <a asp-action="About" fragment="gaps">More on the gaps</a>.
+            </p>
+        }
     </section>
 }
 
@@ -76,7 +88,7 @@
             <h2>Right now</h2>
             <p class="muted">
                 The most written-about story at the moment. The bar shows one segment per ownership group: coloured if
-                they covered it, grey if they didn't.
+                they covered it, grey if they didn't, striped if we can't tell (News Corp blocks feed readers).
                 @if (Model.BuiltUtc is { } built) { <text>Updated @Display.Ago(built).</text> }
             </p>
             <a class="button" asp-action="Index">See every story →</a>
