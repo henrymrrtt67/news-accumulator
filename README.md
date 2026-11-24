@@ -1,4 +1,4 @@
-# News Accumulator
+# bullpen
 
 An Australian news aggregator that groups articles about the same event across outlets and tags each one by
 **who owns the outlet**. For every story you can see which media groups covered it, and which didn't.
@@ -34,7 +34,7 @@ docker run -p 8080:8080 -v news-db:/app/db news-accumulator
 powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1
 ```
 
-Builds `dist\NewsAccumulator-windows-<date>.zip`: a self-contained `News Accumulator.exe` (app, .NET runtime and
+Builds `dist\bullpen-windows-<date>.zip`: a self-contained `bullpen.exe` (app, .NET runtime and
 SQLite in one file, nothing to install), its web files and a "How to run.txt". Testers unzip it and double-click the
 exe; their browser opens at http://localhost:5080 and the app keeps its own database in a `db` folder beside it.
 The build isn't signed, so Windows SmartScreen asks them to click "More info" then "Run anyway". The tester-only
