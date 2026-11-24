@@ -11,6 +11,17 @@
 > Corp blocks feed readers), InDaily (moved to indailysa.com.au, no feed), and The Bunyip, Naracoorte News, Northern
 > Argus, Barossa & Light Herald, Port Pirie Recorder, Flinders News, West Coast Sentinel, Coastal Leader and Eyre
 > Peninsula Tribune (no feed of their own).
+>
+> **Queensland, added 24 Nov 2026:** the Today News Group papers, filed under Star News Group, which founded the
+> group and co-owns its companies with local partners (Bundaberg Today, Gladstone Today, Central Queensland Today,
+> Emerald Today, Maranoa Today, Western Downs Today, Burnett Today, Warwick Today, Stanthorpe Today, Goondiwindi Argus,
+> Gympie Today, Noosa Today, Ipswich West Moreton Today, Beaudesert Times, Queensland Farmer Today); ACM's Redland City
+> Bulletin, Queensland Country Life and North Queensland Register; and independents Cape York Weekly, My Weekly
+> Preview and Coolum Advertiser. Not usable: News Corp's Queensland papers (blocked), InQueensland (403), and no
+> feed found for Cairns Local News, South Burnett Online, Sunshine Coast News, Hervey Bay Advertiser, Fassifern
+> Guardian, Torres News, Hinterland Times or the Life Publishing Group titles. Tamborine Bulletin and Yarrabilba
+> Bulletin have feeds but stopped publishing in 2024 and 2023; maryboroughsun.com.au is now a spam site. No ABC
+> Queensland feed could be found.
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
