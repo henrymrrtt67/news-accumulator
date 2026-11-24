@@ -57,12 +57,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Near = near,
             NearPreference = nearPreference,
             Proximities = near is null ? new Dictionary<int, StoryProximity>() : list.ToDictionary(s => s.Id, s => Proximity.ForStory(s, near)),
-            NearOptions = catalog.Value.EnabledSources
-                .Where(s => s.Point is not null)
-                .GroupBy(s => s.Location)
-                .Select(g => (Name: $"{g.Key} ({string.Join("/", g.First().States)})", Value: g.First().Point!.ToValue()))
-                .OrderBy(o => o.Name)
-                .ToList(),
+            MapStates = MapRegions.Build(catalog.Value.EnabledSources),
             CategoryCounts = counts,
             AllCount = counts.Values.Sum(),
             Exclusive = exclusive,
