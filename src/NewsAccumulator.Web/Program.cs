@@ -36,6 +36,10 @@ builder.Services.AddHttpClient<FeedFetcher>(http =>
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; NewsAccumulator/0.1; RSS reader)");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1");
         http.Timeout = TimeSpan.FromSeconds(20);
+        // Prefer HTTP/2, falling back to 1.1. Some CDNs (the Guardian's, for one) answer 403 to .NET's HTTP/1.1
+        // requests that carry a browser-style user agent, but serve the same request over HTTP/2.
+        http.DefaultRequestVersion = HttpVersion.Version20;
+        http.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
     {
@@ -56,6 +60,8 @@ builder.Services.AddHttpClient<OwnershipChecker>(http =>
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; NewsAccumulator/0.1; ownership check)");
         http.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
         http.Timeout = TimeSpan.FromSeconds(25);
+        http.DefaultRequestVersion = HttpVersion.Version20; // as for feeds above
+        http.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
     {
