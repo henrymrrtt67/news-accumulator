@@ -49,6 +49,14 @@
 > which the parser now resolves). Already in: The Canberra Times, Region Canberra (RiotACT), The Queanbeyan Age. Left
 > out: OutInCanberra (restaurant and entertainment listings), BMA Mag (no posts since March). Canberra-based national
 > commentary sites Pearls & Irritations and Inside Story also have feeds.
+>
+> **South Australia, second pass 24 Nov 2026:** more SA Today (Star News Group) papers: Eyre Peninsula Advocate,
+> Fleurieu Sun, Limestone Coast Today (naracoorteherald.com.au redirects to it), The Penola Pennant and The South
+> Eastern Times (Millicent); and Times News Group's Mt Gambier Times. Still no usable feed: The Advertiser and
+> Messenger papers (News Corp), InDaily, The Lead SA, CityMag, The Bunyip, The Courier (Mount Barker), River News
+> (gone, HTTP 410), Loxton News, Murray Bridge News, Murraylands Life, Fleurieu App, Northern Argus, Barossa & Light
+> Herald, Port Pirie Recorder, Flinders News, West Coast Sentinel, Coastal Leader. The Adelaide Review's feed stopped
+> in October 2020.
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
