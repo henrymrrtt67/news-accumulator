@@ -48,7 +48,7 @@ public class OwnerFilterTests
     {
         var model = new StoryListViewModel
         {
-            Stories = [], View = StoryView.Latest, Owners = [Abc, Nine, Acm], Locations = [], NearOptions = [],
+            Stories = [], View = StoryView.Latest, Owners = [Abc, Nine, Acm], Locations = [], MapStates = [],
             OwnerFilters = [Nine],
         };
         Assert.Equal("nine", model.OwnerParam);
