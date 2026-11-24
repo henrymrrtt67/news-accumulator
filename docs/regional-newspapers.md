@@ -43,6 +43,12 @@
 > Alpine Observer, Warragul & Drouin Gazette, Sentinel-Times, Star's Berwick/Cranbourne/Dandenong papers (Star
 > Community feed last updated 5 Oct), The Weekly Advertiser, Buloke Times, Geelong Independent, Swan Hill Guardian,
 > and the West Vic News and Wimmera Mallee News titles.
+>
+> **ACT, added 24 Nov 2026:** Canberra CityNews (Macquarie Publishing), Canberra Daily (formerly Canberra Weekly),
+> PS News (Region Group, like RiotACT), HerCanberra and Woroni (ANU student newspaper; its feed uses relative links,
+> which the parser now resolves). Already in: The Canberra Times, Region Canberra (RiotACT), The Queanbeyan Age. Left
+> out: OutInCanberra (restaurant and entertainment listings), BMA Mag (no posts since March). Canberra-based national
+> commentary sites Pearls & Irritations and Inside Story also have feeds.
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
