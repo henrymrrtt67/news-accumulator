@@ -57,6 +57,20 @@
 > (gone, HTTP 410), Loxton News, Murray Bridge News, Murraylands Life, Fleurieu App, Northern Argus, Barossa & Light
 > Herald, Port Pirie Recorder, Flinders News, West Coast Sentinel, Coastal Leader. The Adelaide Review's feed stopped
 > in October 2020.
+>
+> **Western Australia, added 24 Nov 2026:** Seven's Albany Advertiser, Kalgoorlie Miner, Geraldton Guardian, South
+> Western Times and Sound Telegraph (The West section feeds) and The Kimberley Echo; ACM's Farm Weekly (which now
+> carries the Esperance Express and Avon Valley Advocate); and independents Fremantle Herald and OUTinPerth. Skipped:
+> Bunbury Mail (same 20 stories as Mandurah Mail), Community News (redirects to PerthNow, already in). Feeds that
+> stopped: Margaret River Mail (Aug 2025), Esperance Weekender (Nov 2025), Post Newspapers (Dec 2024). No feed:
+> Countryman, Merredin-Wheatbelt Mercury, Avon Valley Gazette, Denmark Bulletin, Collie River Valley Bulletin, Perth
+> Voice, Boiling Cold, Murray Mail (Pinjarra), Busselton-Dunsborough Mail.
+>
+> **Tasmania, added 24 Nov 2026:** Pulse Tasmania (Pulse Media Group, Tasmanian-owned) and Tasmanian Times (both
+> statewide), and the Kingborough Chronicle and Glenorchy Gazette (monthly). Already in: The Examiner, The Advocate
+> (ACM). Not usable: The Mercury, Tasmanian Country and Derwent Valley Gazette (News Corp, blocked), Tasmanian
+> Inquirer (no feed), and no feed found for the Huon News, New Norfolk News, Circular Head Chronicle, King Island
+> Courier, Flinders Island News, Sorell Times, Meander Valley Gazette, Tamar Times or Valley Views ("coming soon").
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
