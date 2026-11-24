@@ -22,6 +22,13 @@
 > Guardian, Torres News, Hinterland Times or the Life Publishing Group titles. Tamborine Bulletin and Yarrabilba
 > Bulletin have feeds but stopped publishing in 2024 and 2023; maryboroughsun.com.au is now a spam site. No ABC
 > Queensland feed could be found.
+>
+> **Northern Territory, added 24 Nov 2026:** The Centralian Today (Alice Springs) and Tennant Creek Today (both SA
+> Today, so under Star News Group), and the independent Alice Springs News. Already in: Katherine Times (ACM). Not
+> usable: NT News and the Centralian Advocate (News Corp, blocked), and NT Independent (feed returned 429 then 503).
+> Also added, though not regional papers: Koori Mail (national Indigenous newspaper, Lismore; nationwide), the
+> Central Land Council's news feed and Territory Q (NT business magazine, monthly). No feed found for a Darwin/Palmerston community paper, Land Rights
+> News or an ABC Darwin feed.
 
 Compiled 22 November 2026. Excludes everything already in `sources.json`: the ACM papers (Canberra Times,
 Newcastle Herald, Illawarra Mercury, The Examiner, Border Mail, Daily Advertiser, Central Western Daily, Northern
