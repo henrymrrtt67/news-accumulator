@@ -81,8 +81,8 @@ public sealed class StoryListViewModel
     public NearPreference? NearPreference { get; init; }
     /// <summary>How close each listed story is to the reader (only when "near me" is on).</summary>
     public IReadOnlyDictionary<int, StoryProximity> Proximities { get; init; } = new Dictionary<int, StoryProximity>();
-    /// <summary>Areas the reader can pick by hand: each local outlet's home town.</summary>
-    public required IReadOnlyList<(string Name, string Value)> NearOptions { get; init; }
+    /// <summary>The map the reader picks an area on: every state, with each local outlet's area.</summary>
+    public required IReadOnlyList<MapState> MapStates { get; init; }
     /// <summary>How many stories each category tab would show, for the current view and owner.</summary>
     public IReadOnlyDictionary<Category, int> CategoryCounts { get; init; } = new Dictionary<Category, int>();
     public int AllCount { get; init; }
