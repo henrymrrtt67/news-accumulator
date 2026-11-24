@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="The Bullpen">
+  <title>The Bullpen</title>
+  <rect width="320" height="320" rx="68" fill="#14161A"/>
+  <g transform="translate(18 60)">
+    <g fill="none" stroke="#FFFFFF" stroke-width="28">
+      <line x1="34" y1="20" x2="34" y2="180"/>
+      <path d="M20 34 H84 a30 30 0 0 1 0 60 H20"/>
+      <path d="M20 94 H92 a36 36 0 0 1 0 72 H20"/>
+    </g>
+    <g fill="#FF4A3D">
+      <rect x="172" y="20" width="28" height="118"/>
+      <circle cx="186" cy="165" r="15"/>
+    </g>
+    <path d="M186 34 H220 a30 30 0 0 1 0 60 H190" fill="none" stroke="#FF4A3D" stroke-width="28"/>
+  </g>
+</svg>

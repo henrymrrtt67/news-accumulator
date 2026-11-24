@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Builds a self-contained Windows package of News Accumulator for testers.
+    Builds a self-contained Windows package of bullpen for testers.
 
 .DESCRIPTION
-    Produces dist\NewsAccumulator-windows-<date>.zip containing a "News Accumulator" folder with:
-      - News Accumulator.exe   the app, the .NET runtime and SQLite in one file (no install needed)
+    Produces dist\bullpen-windows-<date>.zip containing a "bullpen" folder with:
+      - bullpen.exe   the app, the .NET runtime and SQLite in one file (no install needed)
       - wwwroot\, sources.json, appsettings*.json
       - How to run.txt
     Testers unzip it and double-click the .exe; the site opens in their browser at http://localhost:5080.
@@ -22,9 +22,9 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root "dist"
-$appDir = Join-Path $dist "build\News Accumulator"
+$appDir = Join-Path $dist "build\bullpen"
 $stamp = Get-Date -Format "yyyy-MM-dd"
-$zip = Join-Path $dist "NewsAccumulator-windows-$stamp.zip"
+$zip = Join-Path $dist "bullpen-windows-$stamp.zip"
 
 if (Test-Path (Join-Path $dist "build")) { Remove-Item -Recurse -Force (Join-Path $dist "build") }
 New-Item -ItemType Directory -Force $appDir | Out-Null
@@ -35,7 +35,7 @@ dotnet publish (Join-Path $root "src\NewsAccumulator.Web\NewsAccumulator.Web.csp
     -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
     -p:DebugType=None `
-    -p:AssemblyName="News Accumulator" `
+    -p:AssemblyName="bullpen" `
     -o $appDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
@@ -51,14 +51,14 @@ Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $appDir "web.config"
 "@ | Set-Content -Encoding utf8 (Join-Path $appDir "appsettings.Production.json")
 
 @"
-News Accumulator - test build ($stamp)
+bullpen - test build ($stamp)
 =====================================
 
 Australian news grouped by story and tagged by who owns each outlet.
 
 HOW TO RUN
 1. Unzip this folder anywhere (for example your Desktop). Keep all the files together.
-2. Double-click "News Accumulator.exe".
+2. Double-click "bullpen.exe".
 3. Windows may say "Windows protected your PC" because this test build isn't signed.
    Click "More info", then "Run anyway".
 4. A black window opens and your browser opens http://localhost:$Port

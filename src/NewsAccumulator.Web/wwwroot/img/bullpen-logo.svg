@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 200" role="img" aria-label="The Bullpen">
+  <title>The Bullpen</title>
+  <!-- B -->
+  <g fill="none" stroke="#14161A" stroke-width="28">
+    <line x1="34" y1="20" x2="34" y2="180"/>
+    <path d="M20 34 H84 a30 30 0 0 1 0 60 H20"/>
+    <path d="M20 94 H92 a36 36 0 0 1 0 72 H20"/>
+  </g>
+  <!-- P styled as an exclamation mark: tapered stem + bowl, with a dot as the foot -->
+  <g fill="#E63B2E">
+    <rect x="172" y="20" width="28" height="118"/>
+    <circle cx="186" cy="165" r="15"/>
+  </g>
+  <path d="M186 34 H220 a30 30 0 0 1 0 60 H190" fill="none" stroke="#E63B2E" stroke-width="28"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "bullpen",
+  "short_name": "bullpen",
+  "description": "Australian news, grouped by story and tagged by who owns the outlet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14161A",
+  "theme_color": "#14161A",
+  "icons": [
+    { "src": "/img/bullpen-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/bullpen-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/bullpen-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
