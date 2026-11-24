@@ -37,12 +37,23 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         var snapshot = await stories.GetAsync(ct);
         var filter = new StoryFilter(storyView, ownerFilters.Select(o => o.Key).ToList(), exclusive, categoryFilter, search, locationFilter, near, subFilter?.Slug, local);
         var list = await stories.ListAsync(filter, ct);
+
+        // Featured space (breaking + most written about) on the unfiltered front page only; its stories are then
+        // left out of the list below so they don't appear twice.
+        var unfiltered = search is null && ownerFilters.Count == 0 && categoryFilter is null && locationFilter is null && !local;
+        var featured = unfiltered ? await stories.FeaturedAsync(ct) : FeaturedSet.Empty;
+        if (!featured.IsEmpty)
+        {
+            var ids = featured.StoryIds.ToHashSet();
+            list = list.Where(s => !ids.Contains(s.Id)).ToList();
+        }
         var counts = await stories.CountByCategoryAsync(filter, ct);
         var subCounts = await stories.CountBySubAsync(filter, ct);
 
         return View(new StoryListViewModel
         {
             Stories = list,
+            Featured = featured,
             View = storyView,
             Owners = catalog.Value.ActiveOwners.ToList(),
             OwnerFilters = ownerFilters,

@@ -49,6 +49,8 @@ public sealed record StoryFilter(
 public sealed class StoryListViewModel
 {
     public required IReadOnlyList<Story> Stories { get; init; }
+    /// <summary>The featured space (unfiltered front page only); its stories aren't repeated in <see cref="Stories"/>.</summary>
+    public FeaturedSet Featured { get; init; } = FeaturedSet.Empty;
     public required StoryView View { get; init; }
     public required IReadOnlyList<OwnerGroup> Owners { get; init; }
     /// <summary>Owners chosen in the owner picker (any number); empty for all owners.</summary>

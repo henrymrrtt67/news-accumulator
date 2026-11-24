@@ -194,6 +194,10 @@ public sealed class StoryService(
         return query;
     }
 
+    /// <summary>The front page's featured space, from every story (not the page's filters).</summary>
+    public async Task<FeaturedSet> FeaturedAsync(CancellationToken ct) =>
+        Featured.Pick((await GetAsync(ct)).Stories, clock.GetUtcNow().UtcDateTime);
+
     public async Task<Story?> FindAsync(int id, CancellationToken ct) =>
         (await GetAsync(ct)).Stories.FirstOrDefault(s => s.Id == id || s.Articles.Any(a => a.Id == id));
 }
