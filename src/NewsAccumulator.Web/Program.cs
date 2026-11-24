@@ -109,7 +109,7 @@ if (app.Configuration.GetValue<bool>("Launch:OpenBrowser"))
     {
         var url = app.Urls.FirstOrDefault()?.Replace("0.0.0.0", "localhost").Replace("[::]", "localhost") ?? "http://localhost:5000";
         Console.WriteLine();
-        Console.WriteLine($"  bullpen is running at {url}");
+        Console.WriteLine($"  Bullpen is running at {url}");
         Console.WriteLine("  Keep this window open while you use it. Close it to stop the app.");
         Console.WriteLine("  The first load takes about 20 seconds while the news feeds are fetched.");
         Console.WriteLine();
