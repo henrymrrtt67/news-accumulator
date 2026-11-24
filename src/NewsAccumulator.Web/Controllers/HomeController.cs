@@ -13,6 +13,11 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     [HttpGet("")]
     public async Task<IActionResult> Index(string? view, string[]? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
     {
+        // First visit: show the welcome page once. Only for the plain front page, so shared links to a search,
+        // filter or story always open as sent.
+        if (!Request.Cookies.ContainsKey(WelcomedCookie) && !Request.QueryString.HasValue && HttpMethods.IsGet(Request.Method))
+            return RedirectToAction(nameof(Welcome));
+
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
         var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) || (view is null && search is not null)
@@ -134,6 +139,42 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     /// <summary>The reader's area from their near-me choice, or null when near-me is off or unknown.</summary>
     private UserArea? ReaderArea(NearPreference? preference) =>
         preference?.ActivePoint is { } point ? Proximity.Locate(point, catalog.Value.EnabledSources) : null;
+
+    /// <summary>Set once the reader has seen the welcome page, so the front page stops sending them there.</summary>
+    public const string WelcomedCookie = "welcomed";
+
+    /// <summary>The landing page: what the site does, with live numbers and a real example story.</summary>
+    [HttpGet("welcome")]
+    public async Task<IActionResult> Welcome(CancellationToken ct)
+    {
+        Response.Cookies.Append(WelcomedCookie, "1", new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            MaxAge = TimeSpan.FromDays(365),
+        });
+
+        var cat = catalog.Value;
+        var snapshot = await stories.GetAsync(ct);
+        var featured = await stories.FeaturedAsync(ct);
+        var enabled = cat.EnabledSources.ToList();
+        return View(new WelcomeViewModel
+        {
+            OutletCount = enabled.Count,
+            ArticleCount = snapshot.ArticleCount,
+            SharedStoryCount = snapshot.Stories.Count(s => s.CoveredBy.Count >= 2),
+            AreaCount = enabled.Where(s => s.Point is not null && !s.IsNationwide).Select(s => s.Location).Distinct().Count(),
+            Owners = cat.ActiveOwners
+                .Select(o => (Owner: o, Outlets: enabled.Count(s => s.Owner == o.Key)))
+                .OrderByDescending(x => x.Outlets)
+                .ToList(),
+            Example = featured.MostCovered.FirstOrDefault()?.Story
+                      ?? snapshot.Stories.OrderByDescending(s => s.CoveredBy.Count).ThenByDescending(s => s.Articles.Count).FirstOrDefault(),
+            BuiltUtc = snapshot.ArticleCount == 0 ? null : snapshot.BuiltUtc,
+        });
+    }
 
     [HttpGet("about")]
     public IActionResult About() => View();
