@@ -41,6 +41,22 @@ The build isn't signed, so Windows SmartScreen asks them to click "More info" th
 settings (port, open the browser) live in the package's `appsettings.Production.json`, so `dotnet run` and Docker
 are unaffected.
 
+### Fonts
+
+Headlines use **Trade Gothic** where it's available, otherwise the free Google font **Archivo** (`--headline` in
+`wwwroot/css/site.css`). Story meta lines, outlet names and summaries use **Open Sans** (`--meta`); the rest of the
+UI uses Inter.
+
+Trade Gothic is a commercial font (Linotype/Monotype), so the site only shows it to people who have it installed,
+until you add licensed web-font files. With a web licence, put the `.woff2` files in `wwwroot/fonts/` and add
+`@font-face` rules at the top of `site.css`, e.g.
+
+```css
+@font-face { font-family: "Trade Gothic Next"; src: url("/fonts/TradeGothicNext-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+```
+
+No other change is needed: `--headline` already asks for "Trade Gothic Next" first.
+
 ## How it fits together
 
 | Piece | File | What it does |
