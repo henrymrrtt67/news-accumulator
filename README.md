@@ -13,7 +13,12 @@ dotnet run
 ```
 
 Open http://localhost:5062. On first start the app polls every feed (about 20 seconds), then polls again every
-15 minutes. The database is created at `src/NewsAccumulator.Web/db/news.db`. Delete that folder to start fresh.
+15 minutes. The news database is created at `src/NewsAccumulator.Web/db/news.db`; delete `news.db*` to start
+fresh. The same folder holds `accounts.db` (readers' accounts) and `keys/` (sign-in keys): don't delete those
+unless you mean to remove every account.
+
+The news pages need a signed-in subscriber or an administrator (see [Subscriptions](#subscriptions)). For local
+work, create an administrator account by setting `Admin__Email` and `Admin__InitialPassword` before `dotnet run`.
 
 Tests:
 
@@ -25,8 +30,74 @@ Docker:
 
 ```powershell
 docker build -t news-accumulator .
-docker run -p 8080:8080 -v news-db:/app/db news-accumulator
+docker run -d -p 8080:8080 -v news-db:/app/db --name news-accumulator `
+  -e Admin__Email=you@example.com -e Admin__InitialPassword=<a long password> `
+  -e Subscriptions__StripeSecretKey=sk_test_... -e Subscriptions__StripeWebhookSecret=whsec_... `
+  news-accumulator
 ```
+
+Without the Stripe variables the site runs, and readers can register, but can't subscribe yet.
+
+## Subscriptions
+
+Readers need an account and an active subscription to see the news pages (front page, stories, search, Who owns
+what, owner profiles). The welcome, about, pricing, register and sign-in pages are open to everyone.
+
+| Plan | Price (AUD) | Renews |
+|---|---|---|
+| 2 weeks (`fortnight`) | $2 | every 2 weeks |
+| 1 month (`month`) | $3 | every month |
+| 6 months (`halfyear`) | $16 | every 6 months |
+| 1 year (`year`) | $30 | every year |
+
+Plans renew automatically until the reader cancels (from their account page, which opens Stripe's customer portal).
+After cancelling they keep reading until the end of the period they've paid for.
+
+**How it fits together**
+
+- Accounts use ASP.NET Core Identity in `db/accounts.db`. Passwords need at least 10 characters.
+- Payment is by Stripe Checkout (Stripe's hosted page): card details never reach the app.
+- Stripe tells the app about payments, renewals, cancellations and failed payments through a webhook
+  (`POST /stripe/webhook`, signature checked). The app then fetches the subscription's latest state and saves it.
+- Access is checked against the account on every request (`SubscriptionAccess.HasAccess`), so it stops the moment the
+  paid period ends, even for someone already signed in. A renewing subscription gets 2 hours' leeway
+  (`Subscriptions:RenewalLeewayHours`) for Stripe to renew it; a failed renewal keeps access for 3 days
+  (`PastDueGraceDays`) while Stripe retries the card.
+- **Expiry check**: every hour (`ExpiryCheckMinutes`) `SubscriptionExpiryService` finds readers still marked as
+  subscribed whose time has run out, asks Stripe once more (in case a renewal webhook was missed), and marks the rest
+  Expired.
+- **Administrator**: set `Admin__Email` and `Admin__InitialPassword`; the account is created on first start (sign in
+  and change the password from the account page). The admin can read everything without a subscription and has
+  `/admin`: every account and its subscription, giving or removing free days, setting a temporary password, and
+  making other accounts admins. An existing account with the admin email is never promoted automatically, since
+  emails aren't verified.
+- There's no "forgot password" email yet (it needs an email service). Readers ask, and the admin sets a temporary
+  password.
+
+**Setting up Stripe** (test mode first; repeat in live mode when ready):
+
+1. In the Stripe dashboard, create a product "Bullpen subscription" with four recurring AUD prices matching the table
+   above. Give each price a **lookup key**: `bullpen_fortnight`, `bullpen_month`, `bullpen_halfyear`, `bullpen_year`.
+   That's how the app finds them; the prices shown on the pricing page come from `appsettings.json`, so keep the two
+   in step.
+2. Turn on the customer portal (Settings → Billing → Customer portal), allowing cancelling and switching between the
+   four prices.
+3. Add a webhook endpoint `https://<your site>/stripe/webhook` for the events `checkout.session.completed`,
+   `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`
+   and `invoice.payment_failed`. Copy its signing secret.
+4. Run with `Subscriptions__StripeSecretKey` and `Subscriptions__StripeWebhookSecret` set (environment variables only;
+   never commit them).
+
+For local testing, the Stripe CLI forwards webhooks to your machine and prints a signing secret to use:
+
+```powershell
+stripe listen --forward-to localhost:8080/stripe/webhook
+```
+
+Pay with the test card `4242 4242 4242 4242` (any future date, any CVC). Stripe's test clocks let you move a
+subscription past its renewal date to try renewals, failed payments and expiry.
+
+Deploy behind HTTPS: sign-in cookies are marked secure whenever the request is.
 
 ### Windows package for testers
 
