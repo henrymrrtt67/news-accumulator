@@ -1,0 +1,55 @@
+@model NewsAccumulator.Web.Controllers.SubscribeController.PricingPage
+@{
+    ViewData["Title"] = "Subscribe";
+}
+
+<section class="pricing">
+    <h1>Subscribe to Bullpen</h1>
+    <p class="welcome-lede">
+        Every Australian news story grouped across outlets and tagged by who owns them. Renews automatically;
+        cancel any time from your account and keep reading until the end of the period you've paid for.
+    </p>
+
+    @if (TempData["Error"] is string error) { <p class="notice bad">@error</p> }
+    @if (Model.Lapsed) { <p class="notice">Your subscription has ended. Choose a plan to keep reading.</p> }
+    @if (Model.HasAccess)
+    {
+        <p class="notice ok">
+            You're subscribed. <a asp-controller="Home" asp-action="Index">Read today's news →</a>
+            To change plan or cancel, go to <a asp-controller="Account" asp-action="Index">your account</a>.
+        </p>
+    }
+    @if (!Model.PaymentsConfigured) { <p class="notice">Subscriptions open soon.</p> }
+
+    <div class="plans">
+        @foreach (var plan in Model.Plans)
+        {
+            var best = plan == Model.Plans.MinBy(p => p.PerWeek);
+            <div class="plan @(best ? "best" : "")">
+                @if (best) { <p class="plan-badge">Best value</p> }
+                <h2>@plan.Name</h2>
+                <p class="plan-price">$@plan.PriceAud.ToString("0.##")</p>
+                <p class="muted small">about $@plan.PerWeek.ToString("0.00") a week · AUD</p>
+                @if (!Model.SignedIn)
+                {
+                    <a class="button @(best ? "primary" : "")" asp-controller="Account" asp-action="Register"
+                       asp-route-returnUrl="@Url.Action("Pricing", "Subscribe")">Choose</a>
+                }
+                else if (!Model.HasAccess && Model.PaymentsConfigured)
+                {
+                    <form method="post" asp-action="Checkout" asp-route-plan="@plan.Key">
+                        <button class="button @(best ? "primary" : "")" type="submit">Choose</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+
+    <p class="muted small">
+        Payments are handled by Stripe; your card details never reach us.
+        @if (!Model.SignedIn)
+        {
+            <text>Already subscribed? <a asp-controller="Account" asp-action="SignIn" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>.</text>
+        }
+    </p>
+</section>

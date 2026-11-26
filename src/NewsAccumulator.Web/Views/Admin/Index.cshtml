@@ -1,0 +1,78 @@
+@model NewsAccumulator.Web.Controllers.AdminController.AdminPage
+@{
+    ViewData["Title"] = "Admin";
+    var filters = new (string? Key, string Label)[]
+    {
+        (null, "All"), ("access", "Can read"), ("noaccess", "Can't read"), ("Active", "Active"), ("PastDue", "Payment failed"),
+        ("Cancelled", "Cancelled"), ("Expired", "Expired"), ("None", "Never subscribed"), ("free", "Free access"), ("admin", "Admins"),
+    };
+}
+
+<section class="admin">
+    <h1>Admin</h1>
+
+    @if (TempData["Message"] is string message) { <p class="notice ok">@message</p> }
+    @if (TempData["Error"] is string error) { <p class="notice bad">@error</p> }
+
+    <dl class="welcome-stats">
+        @foreach (var plan in Model.Plans)
+        {
+            <div><dt>@plan.Name subscribers</dt><dd>@Model.ActiveByPlan.GetValueOrDefault(plan.Key)</dd></div>
+        }
+    </dl>
+
+    <nav class="admin-filters" aria-label="Filter accounts">
+        @foreach (var (key, label) in filters)
+        {
+            <a class="@(Model.Status == key ? "active" : "")" asp-action="Index" asp-route-status="@key">@label</a>
+        }
+    </nav>
+
+    <p class="muted small">@Display.Plural(Model.Users.Count, "account") shown.</p>
+    <div class="admin-table-wrap">
+        <table class="feeds admin-table">
+            <thead>
+                <tr><th>Email</th><th>Plan</th><th>Status</th><th>Paid until</th><th>Free until</th><th>Joined</th><th>Can read</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Users)
+                {
+                    var u = row.User;
+                    <tr>
+                        <td>@u.Email@(row.IsAdmin ? " (admin)" : "")</td>
+                        <td>@(Model.Plans.FirstOrDefault(p => p.Key == u.Plan)?.Name ?? "–")</td>
+                        <td>@u.SubscriptionStatus@(u.CancelAtPeriodEnd && u.SubscriptionStatus == SubscriptionStatus.Active ? " (cancelling)" : "")</td>
+                        <td>@Display.LocalDate(u.PaidUntilUtc)</td>
+                        <td>@Display.LocalDate(u.CompUntilUtc)</td>
+                        <td>@Display.LocalDate(u.CreatedUtc)</td>
+                        <td>@(row.HasAccess ? "Yes" : "No")</td>
+                        <td class="admin-actions">
+                            <form method="post" asp-action="GrantFree" asp-route-id="@u.Id">
+                                <input type="number" name="days" value="30" min="1" max="3660" aria-label="Days of free access" />
+                                <button class="button" type="submit">Give free days</button>
+                            </form>
+                            @if (u.CompUntilUtc is not null)
+                            {
+                                <form method="post" asp-action="RevokeFree" asp-route-id="@u.Id">
+                                    <button class="button" type="submit">Remove free access</button>
+                                </form>
+                            }
+                            <form method="post" asp-action="ResetPassword" asp-route-id="@u.Id"
+                                  onsubmit="return confirm('Set a new temporary password for this account?')">
+                                <button class="button" type="submit">Reset password</button>
+                            </form>
+                            @if (u.Id != Model.CurrentUserId)
+                            {
+                                <form method="post" asp-action="SetAdmin" asp-route-id="@u.Id" asp-route-admin="@(!row.IsAdmin)"
+                                      onsubmit="return confirm('@(row.IsAdmin ? "Remove administrator rights from this account?" : "Make this account an administrator?")')">
+                                    <button class="button" type="submit">@(row.IsAdmin ? "Remove admin" : "Make admin")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="muted small">Payments, refunds and invoices are managed in the Stripe dashboard.</p>
+</section>

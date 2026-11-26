@@ -7,6 +7,8 @@
     var companies = Model.Owners.Where(o => o.Owner.Profile).ToList();
     var topTwo = companies.Take(2).ToList();
     var topTwoOutlets = topTwo.Sum(o => o.Outlets);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
 <section class="welcome-hero">
@@ -17,8 +19,16 @@
         the same story side by side, tagged by who owns it, so you can see who's covering what, and who isn't.
     </p>
     <div class="welcome-actions">
-        <a class="button primary" asp-action="Index">Read today's news →</a>
-        <a class="button" asp-controller="Sources" asp-action="Index">Who owns what</a>
+        @if (signedIn)
+        {
+            <a class="button primary" asp-action="Index">Read today's news →</a>
+            <a class="button" asp-controller="Sources" asp-action="Index">Who owns what</a>
+        }
+        else
+        {
+            <a class="button primary" asp-controller="Subscribe" asp-action="Pricing" asp-route-returnUrl="@returnUrl">Subscribe from $2 →</a>
+            <a class="button" asp-controller="Account" asp-action="SignIn" asp-route-returnUrl="@returnUrl">Sign in</a>
+        }
     </div>
 
     <dl class="welcome-stats">
@@ -130,9 +140,10 @@
 </section>
 
 <section class="welcome-section">
-    <h2>No account, no tracking</h2>
+    <h2>No ads, no tracking</h2>
     <ul class="welcome-privacy">
-        <li>No sign-up and no ads.</li>
+        <li>Subscriptions from $2 for two weeks. No ads, and cancel any time.</li>
+        <li>Your account holds only your email and subscription. Payments are handled by Stripe; your card details never reach us.</li>
         <li>Your location, if you share it, is rounded to about 10 km and kept only in a cookie on your device.</li>
         <li>We show headlines and short excerpts from the publishers' own feeds, and link to the original. All reporting belongs to them.</li>
     </ul>
@@ -140,6 +151,13 @@
 
 <section class="welcome-cta">
     <h2>See who's telling today's news</h2>
-    <a class="button primary" asp-action="Index">Read today's news →</a>
+    @if (signedIn)
+    {
+        <a class="button primary" asp-action="Index">Read today's news →</a>
+    }
+    else
+    {
+        <a class="button primary" asp-controller="Subscribe" asp-action="Pricing" asp-route-returnUrl="@returnUrl">See plans →</a>
+    }
     <p class="muted small"><a asp-action="About">How this works</a> · <a asp-controller="Sources" asp-action="Index">Every outlet and its owner</a></p>
 </section>

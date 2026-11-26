@@ -32,6 +32,19 @@
                 <a asp-controller="Home" asp-action="Index">Stories</a>
                 <a asp-controller="Sources" asp-action="Index">Who owns what</a>
                 <a asp-controller="Home" asp-action="About">About</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole(SubscriptionAccess.AdminRole))
+                    {
+                        <a asp-controller="Admin" asp-action="Index">Admin</a>
+                    }
+                    <a asp-controller="Account" asp-action="Index">Account</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="SignIn">Sign in</a>
+                    <a class="nav-cta" asp-controller="Subscribe" asp-action="Pricing">Subscribe</a>
+                }
             </nav>
         </div>
     </header>

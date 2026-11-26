@@ -438,3 +438,46 @@ html:not(.js) .js-only { display: none; }
 .untracked-note strong { color: var(--text); font-weight: 600; }
 .welcome-share-legend .untracked { color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
 .untracked-caveat { margin: 12px 0 0; max-width: 700px; }
+
+/* ---------- Accounts, pricing and admin ---------- */
+.nav-cta { color: var(--text) !important; font-weight: 600; }
+.auth { max-width: 440px; margin: 40px auto; }
+.auth.wide { max-width: 640px; }
+.auth h1 { font-size: 30px; margin-bottom: 6px; }
+.form { display: grid; gap: 14px; margin: 22px 0 16px; }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.field input { font: inherit; font-size: 15px; font-weight: 400; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.field input:focus { outline: 2px solid var(--text); outline-offset: 1px; }
+.field-error, .form-errors { color: var(--bad); font-size: 13px; font-weight: 400; }
+.form-errors ul { margin: 0; padding-left: 18px; }
+.form-errors:empty, .validation-summary-valid { display: none; }
+.form .button { justify-self: start; }
+.notice { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--surface); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+.notice.ok { border-left-color: var(--ok); }
+.notice.bad { border-left-color: var(--bad); }
+.account-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 18px 0; }
+.account-card h2 { font-size: 20px; margin-bottom: 10px; }
+.account-card .welcome-actions { margin-top: 14px; }
+.account-card form { margin: 0; }
+
+.pricing { margin: 36px 0; }
+.pricing h1 { font-size: 36px; margin-bottom: 10px; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 26px 0 18px; }
+.plan { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; display: grid; gap: 6px; align-content: start; }
+.plan.best { border: 2px solid var(--text); }
+.plan h2 { font-size: 19px; }
+.plan-price { font-family: var(--headline); font-size: 40px; font-weight: 700; margin: 4px 0 0; }
+.plan-badge { position: absolute; top: -11px; left: 18px; margin: 0; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.plan .button, .plan form { margin-top: 10px; justify-self: start; }
+
+.admin { margin: 30px 0; }
+.admin h1 { margin-bottom: 14px; }
+.admin-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 10px; font-size: 13px; }
+.admin-filters a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+.admin-filters a.active { color: var(--bg); background: var(--text); border-color: var(--text); }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table td { vertical-align: top; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-actions form { display: flex; gap: 4px; margin: 0; }
+.admin-actions input { width: 64px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+.admin-actions .button { font-size: 12px; padding: 4px 8px; }

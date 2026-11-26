@@ -1,0 +1,27 @@
+@model NewsAccumulator.Web.Controllers.AccountController.RegisterForm
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+<section class="auth">
+    <h1>Create an account</h1>
+    <p class="muted">Then choose a plan, from $2 for two weeks.</p>
+
+    <form method="post" asp-action="Register" class="form">
+        <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <label class="field">
+            <span>Email</span>
+            <input asp-for="Email" type="email" autocomplete="email" required autofocus />
+            <span asp-validation-for="Email" class="field-error"></span>
+        </label>
+        <label class="field">
+            <span>Password <span class="muted small">(at least 10 characters)</span></span>
+            <input asp-for="Password" autocomplete="new-password" required minlength="10" />
+            <span asp-validation-for="Password" class="field-error"></span>
+        </label>
+        <button class="button primary" type="submit">Create account</button>
+    </form>
+
+    <p class="muted small">Already have one? <a asp-action="SignIn" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></p>
+</section>

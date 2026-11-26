@@ -1,0 +1,97 @@
+@model NewsAccumulator.Web.Controllers.AccountController.AccountPage
+@{
+    ViewData["Title"] = "Your account";
+    var u = Model.User;
+    // Back from Stripe Checkout: the payment webhook usually lands within seconds; until then the page reloads itself.
+    var confirming = Context.Request.Query.ContainsKey("subscribed") && u.SubscriptionStatus != SubscriptionStatus.Active;
+}
+@section Head {
+    @if (confirming) { <meta http-equiv="refresh" content="4" /> }
+}
+
+<section class="auth wide">
+    <h1>Your account</h1>
+    <p class="muted">@u.Email@(Model.IsAdmin ? " · Administrator" : "")</p>
+
+    @if (TempData["Message"] is string message) { <p class="notice ok">@message</p> }
+    @if (TempData["PasswordError"] is string pwError) { <p class="notice bad">@pwError</p> }
+
+    @if (confirming)
+    {
+        <p class="notice">Thanks! Your payment is being confirmed. This page will update in a few seconds.</p>
+    }
+
+    <div class="account-card">
+        <h2>Subscription</h2>
+        @switch (u.SubscriptionStatus)
+        {
+            case SubscriptionStatus.Active:
+                <p><strong>@(Model.Plan?.Name ?? "Subscribed")</strong>@(Model.Plan is { } p ? $" · ${p.PriceAud:0.##}" : "")</p>
+                <p class="muted">
+                    @if (u.CancelAtPeriodEnd)
+                    {
+                        <text>Cancelled. You can read until @Display.LocalDate(u.PaidUntilUtc), then it ends.</text>
+                    }
+                    else
+                    {
+                        <text>Renews on @Display.LocalDate(u.PaidUntilUtc).</text>
+                    }
+                </p>
+                break;
+            case SubscriptionStatus.PastDue:
+                <p><strong>Payment failed.</strong> Stripe will try your card again; update it below to keep reading.</p>
+                break;
+            case SubscriptionStatus.Cancelled:
+            case SubscriptionStatus.Expired:
+                <p>Your subscription ended on @Display.LocalDate(u.PaidUntilUtc).</p>
+                break;
+            default:
+                <p>@(Model.IsAdmin ? "As an administrator you can read everything without a subscription." : "You don't have a subscription yet.")</p>
+                break;
+        }
+        @if (u.CompUntilUtc > DateTime.UtcNow)
+        {
+            <p class="muted">Free access until @Display.LocalDate(u.CompUntilUtc).</p>
+        }
+
+        <div class="welcome-actions">
+            @if (Model.HasAccess)
+            {
+                <a class="button primary" asp-controller="Home" asp-action="Index">Read today's news →</a>
+            }
+            @if (u.StripeCustomerId is not null && Model.PaymentsConfigured)
+            {
+                <form method="post" asp-action="Billing">
+                    <button class="button" type="submit">Manage, change plan or cancel</button>
+                </form>
+            }
+            @if (!Model.IsAdmin && u.SubscriptionStatus is not (SubscriptionStatus.Active or SubscriptionStatus.PastDue))
+            {
+                <a class="button @(Model.HasAccess ? "" : "primary")" asp-controller="Subscribe" asp-action="Pricing">Choose a plan</a>
+            }
+        </div>
+        @if (u.StripeCustomerId is not null)
+        {
+            <p class="muted small">Billing, receipts and cancelling are handled by Stripe, our payment provider.</p>
+        }
+    </div>
+
+    <div class="account-card">
+        <h2>Change password</h2>
+        <form method="post" asp-action="ChangePassword" class="form">
+            <label class="field">
+                <span>Current password</span>
+                <input name="CurrentPassword" type="password" autocomplete="current-password" required />
+            </label>
+            <label class="field">
+                <span>New password <span class="muted small">(at least 10 characters)</span></span>
+                <input name="NewPassword" type="password" autocomplete="new-password" required minlength="10" />
+            </label>
+            <button class="button" type="submit">Change password</button>
+        </form>
+    </div>
+
+    <form method="post" asp-action="SignOutPost">
+        <button class="button" type="submit">Sign out</button>
+    </form>
+</section>
