@@ -10,9 +10,10 @@ RUN dotnet publish src/NewsAccumulator.Web/NewsAccumulator.Web.csproj -c Release
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
-    ConnectionStrings__News="Data Source=/app/db/news.db"
+    ConnectionStrings__News="Data Source=/app/db/news.db" \
+    ConnectionStrings__Accounts="Data Source=/app/db/accounts.db"
 COPY --from=build /app ./
-# The SQLite database lives in a volume so it survives container restarts.
+# The SQLite databases (news cache and accounts) and the sign-in keys live in a volume so they survive container restarts.
 RUN mkdir -p /app/db && chown -R $APP_UID /app/db
 VOLUME /app/db
 USER $APP_UID
