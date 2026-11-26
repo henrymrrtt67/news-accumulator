@@ -15,6 +15,12 @@ public static class Display
         TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Sydney)
             .ToString("ddd d MMM, h:mm tt");
 
+    /// <summary>A date in Sydney time, e.g. "Thu 10 Dec 2026"; "–" when there's none.</summary>
+    public static string LocalDate(DateTime? utc) =>
+        utc is { } u
+            ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(u, DateTimeKind.Utc), Sydney).ToString("ddd d MMM yyyy")
+            : "–";
+
     public static string Ago(DateTime utc)
     {
         var span = DateTime.UtcNow - utc;

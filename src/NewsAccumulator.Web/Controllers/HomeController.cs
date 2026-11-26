@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NewsAccumulator.Web.Models;
@@ -7,17 +8,14 @@ using NewsAccumulator.Web.ViewModels;
 
 namespace NewsAccumulator.Web.Controllers;
 
+/// <summary>The news pages need an active subscription; the intro pages (welcome, about) are open to everyone.</summary>
+[Authorize(Policy = SubscriptionAccess.SubscriberPolicy)]
 public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
 {
     /// <summary>Front page. ?view=top|latest, ?owner=key[,key…], ?exclusive=true (only the chosen owners), ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code, ?local=true (local outlets only). ?sport= is the older name for ?sub= within Sport.</summary>
     [HttpGet("")]
     public async Task<IActionResult> Index(string? view, string[]? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
     {
-        // First visit: show the welcome page once. Only for the plain front page, so shared links to a search,
-        // filter or story always open as sent.
-        if (!Request.Cookies.ContainsKey(WelcomedCookie) && !Request.QueryString.HasValue && HttpMethods.IsGet(Request.Method))
-            return RedirectToAction(nameof(Welcome));
-
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
         var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) || (view is null && search is not null)
@@ -102,6 +100,7 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     public async Task<IActionResult> Status(CancellationToken ct) =>
         Json(new { articles = (await stories.GetAsync(ct)).ArticleCount });
 
+    [AllowAnonymous]
     [HttpGet("near")]
     public IActionResult Near(string? at, string? mode, string? returnUrl)
     {
@@ -146,22 +145,15 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     private UserArea? ReaderArea(NearPreference? preference) =>
         preference?.ActivePoint is { } point ? Proximity.Locate(point, catalog.Value.EnabledSources) : null;
 
-    /// <summary>Set once the reader has seen the welcome page, so the front page stops sending them there.</summary>
-    public const string WelcomedCookie = "welcomed";
-
-    /// <summary>The landing page: what the site does, with live numbers and a real example story.</summary>
+    /// <summary>
+    /// The landing page: what the site does, with live numbers and a real example story. Signed-out visitors to any
+    /// news page are sent here (with a returnUrl), so it also offers subscribing and signing in.
+    /// </summary>
+    [AllowAnonymous]
     [HttpGet("welcome")]
-    public async Task<IActionResult> Welcome(CancellationToken ct)
+    public async Task<IActionResult> Welcome(string? returnUrl, CancellationToken ct)
     {
-        Response.Cookies.Append(WelcomedCookie, "1", new CookieOptions
-        {
-            HttpOnly = true,
-            IsEssential = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = Request.IsHttps,
-            MaxAge = TimeSpan.FromDays(365),
-        });
-
+        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
         var cat = catalog.Value;
         var snapshot = await stories.GetAsync(ct);
         var featured = await stories.FeaturedAsync(ct);
@@ -182,9 +174,11 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         });
     }
 
+    [AllowAnonymous]
     [HttpGet("about")]
     public IActionResult About() => View();
 
+    [AllowAnonymous]
     [Route("error")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? code)

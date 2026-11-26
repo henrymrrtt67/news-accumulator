@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -29,6 +33,64 @@ if (!Path.IsPathRooted(csb.DataSource))
     csb.DataSource = Path.Combine(builder.Environment.ContentRootPath, csb.DataSource);
 Directory.CreateDirectory(Path.GetDirectoryName(csb.DataSource)!);
 builder.Services.AddDbContext<NewsDbContext>(o => o.UseSqlite(csb.ConnectionString));
+
+// Accounts and subscriptions: a separate database file next to the news one (same Docker volume).
+var accountsCsb = new SqliteConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("Accounts") ?? "Data Source=db/accounts.db");
+if (!Path.IsPathRooted(accountsCsb.DataSource))
+    accountsCsb.DataSource = Path.Combine(builder.Environment.ContentRootPath, accountsCsb.DataSource);
+Directory.CreateDirectory(Path.GetDirectoryName(accountsCsb.DataSource)!);
+builder.Services.AddDbContext<AccountsDbContext>(o => o.UseSqlite(accountsCsb.ConnectionString));
+
+builder.Services.AddIdentity<AppUser, IdentityRole>(o =>
+    {
+        o.User.RequireUniqueEmail = true;
+        // Length over character rules (NIST guidance): at least 10 characters, anything goes.
+        o.Password.RequiredLength = 10;
+        o.Password.RequireDigit = false;
+        o.Password.RequireLowercase = false;
+        o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<AccountsDbContext>()
+    .AddDefaultTokenProviders();
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.Name = "bullpen.auth";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // https when deployed behind TLS
+    o.ExpireTimeSpan = TimeSpan.FromDays(30);
+    o.SlidingExpiration = true;
+    o.LoginPath = "/welcome";         // signed out: the intro page, with subscribe and sign-in buttons
+    o.AccessDeniedPath = "/pricing";  // signed in without an active subscription
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        // Admin pages: a plain 403, not the pricing page.
+        if (ctx.Request.Path.StartsWithSegments("/admin")) ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+// Keep the keys that sign login cookies in the database volume, so sign-ins survive restarts and rebuilds.
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Path.GetDirectoryName(accountsCsb.DataSource)!, "keys")))
+    .SetApplicationName("Bullpen");
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(SubscriptionAccess.SubscriberPolicy, p => p.RequireAuthenticatedUser().AddRequirements(new SubscriberRequirement()));
+    o.AddPolicy(SubscriptionAccess.AdminPolicy, p => p.RequireAuthenticatedUser().AddRequirements(new AdminRequirement()));
+});
+builder.Services.AddScoped<IAuthorizationHandler, SubscriberHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, AdminHandler>();
+
+builder.Services.Configure<SubscriptionOptions>(builder.Configuration.GetSection("Subscriptions"));
+builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
+builder.Services.AddSingleton<IPaymentGateway, StripeGateway>();
+builder.Services.AddScoped<SubscriptionUpdater>();
+builder.Services.AddHostedService<SubscriptionExpiryService>();
 
 builder.Services.AddHttpClient<FeedFetcher>(http =>
     {
@@ -70,7 +132,8 @@ builder.Services.AddHttpClient<OwnershipChecker>(http =>
     });
 builder.Services.AddSingleton<OwnershipCheckService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<OwnershipCheckService>());
-builder.Services.AddControllersWithViews();
+// Every form POST must carry the anti-forgery token (the Stripe webhook opts out; Stripe signs it instead).
+builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
@@ -88,7 +151,16 @@ using (var scope = app.Services.CreateScope())
     // EnsureCreated doesn't alter existing databases, so add columns introduced since the first release.
     if (!db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM pragma_table_info('Articles') WHERE name = 'FeedTags'").AsEnumerable().Single().Equals(1))
         db.Database.ExecuteSqlRaw("ALTER TABLE Articles ADD COLUMN FeedTags TEXT NOT NULL DEFAULT ''");
+
+    scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.EnsureCreated();
+    await AdminSetup.RunAsync(scope.ServiceProvider, app.Services.GetRequiredService<IOptions<AdminOptions>>().Value, app.Logger);
 }
+
+var subscriptionErrors = app.Services.GetRequiredService<IOptions<SubscriptionOptions>>().Value.Validate();
+if (subscriptionErrors.Count > 0)
+    throw new InvalidOperationException("Subscription settings have problems:\n  " + string.Join("\n  ", subscriptionErrors));
+if (!app.Services.GetRequiredService<IOptions<SubscriptionOptions>>().Value.PaymentsConfigured)
+    app.Logger.LogWarning("Payments aren't set up (Subscriptions__StripeSecretKey is empty): readers can register but not subscribe.");
 
 if (!app.Environment.IsDevelopment())
 {
@@ -98,6 +170,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePagesWithReExecute("/error", "?code={0}");
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllers().WithStaticAssets();
 
