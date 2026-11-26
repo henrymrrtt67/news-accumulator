@@ -43,6 +43,64 @@ public class StoryClustererTests
         Assert.All(clusters, c => Assert.Single(c));
     }
 
+    // Reported 24 Nov 2026: three injury stories grouped as one because they share "suffers" and "injury".
+    private static List<ClusterItem> InjuryStories() => Filler().Concat(
+    [
+        Item(1, "Woman suffers serious eye injury in assault"),
+        Item(2, "New Socceroos star Eli Adams suffers ACL injury at training as 12-month recovery begins", 3),
+        Item(3, "Mahli Beardman suffers another injury setback after stunning ODI debut for Australia", 6),
+    ]).ToList();
+
+    [Fact]
+    public void Two_shared_everyday_words_without_a_name_are_not_the_same_story()
+    {
+        var clusters = StoryClusterer.Cluster(InjuryStories());
+        Assert.All(clusters, c => Assert.Single(c));
+    }
+
+    [Fact]
+    public void Without_the_name_rule_those_injury_stories_would_be_grouped()
+    {
+        // Shows the test above exercises the rule: allowing two-word matches without a name groups them.
+        var clusters = StoryClusterer.Cluster(InjuryStories(), new ClusterOptions { MinTermsWithoutName = 2 });
+        Assert.Contains(clusters, c => c.Count > 1);
+    }
+
+    [Fact]
+    public void Two_shared_terms_are_enough_when_one_is_a_name()
+    {
+        var items = Filler().Concat(
+        [
+            Item(1, "Beardman injury setback after ODI debut"),
+            Item(2, "Fresh setback for Beardman as fast bowler sidelined", 4),
+        ]).ToList();
+        var clusters = StoryClusterer.Cluster(items);
+        Assert.Contains(clusters, c => c.Order().SequenceEqual([1, 2]));
+    }
+
+    [Theory]
+    [InlineData("socceroo", true)]   // always capitalised mid-headline
+    [InlineData("beardman", true)]
+    [InlineData("injury", false)]    // lower case in sentence-case headlines
+    [InlineData("suffer", false)]
+    [InlineData("mahli", true)]      // only ever seen first: given the benefit of the doubt
+    public void Tells_names_from_everyday_words_by_how_headlines_write_them(string token, bool expected)
+    {
+        var nameLike = StoryClusterer.NameLikeWords(InjuryStories().Select(i => i.Title));
+        Assert.Equal(expected, nameLike(token));
+    }
+
+    [Fact]
+    public void Title_case_headlines_dont_make_everyday_words_look_like_names()
+    {
+        var nameLike = StoryClusterer.NameLikeWords(
+        [
+            "Socceroos Star Suffers ACL Injury At Training",       // Title Case: ignored
+            "Woman suffers serious eye injury in assault",
+        ]);
+        Assert.False(nameLike("injury"));
+    }
+
     [Fact]
     public void Does_not_merge_matching_headlines_far_apart_in_time()
     {

@@ -203,6 +203,12 @@ public sealed class SourceDefinition
     /// <summary>Markers for this outlet's owner, if not the owner group's (for the mixed "Independent" group).</summary>
     public List<string>? OwnershipMarkers { get; set; }
 
+    /// <summary>
+    /// Whether the daily ownership check visits this outlet's site. Off for outlets listed only so their ownership is
+    /// visible, whose terms don't allow automated access (e.g. 9News).
+    /// </summary>
+    public bool CheckOwnership { get; set; } = true;
+
     /// <summary>The page the ownership check loads, if not the home page of the feed's site.</summary>
     public string? SiteUrl { get; set; }
 

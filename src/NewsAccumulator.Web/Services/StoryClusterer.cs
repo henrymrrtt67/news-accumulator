@@ -40,6 +40,13 @@ public sealed class ClusterOptions
 
     /// <summary>Articles further apart than this in time are never merged.</summary>
     public TimeSpan MaxTimeGap { get; init; } = TimeSpan.FromHours(36);
+
+    /// <summary>
+    /// Headlines sharing fewer terms than this must share at least one name (a person, place, team or organisation).
+    /// Two uncommon everyday words aren't enough: "Woman suffers serious eye injury in assault" and "Socceroos star
+    /// suffers ACL injury" share "suffers" and "injury" but nothing that says they're the same event.
+    /// </summary>
+    public int MinTermsWithoutName { get; init; } = 3;
 }
 
 /// <summary>
@@ -105,6 +112,7 @@ public static class StoryClusterer
             foreach (var p in titlePairs[k])
                 pairDf[p] = pairDf.GetValueOrDefault(p) + 1;
         var phrases = pairDf.Where(kv => kv.Value >= options.PhraseMinHeadlines).Select(kv => kv.Key).ToHashSet();
+        var nameLike = NameLikeWords(distinct.Select(k => items[k].Title));
 
         // Candidate pairs share at least one headline word.
         var index = new Dictionary<string, List<int>>();
@@ -142,7 +150,7 @@ public static class StoryClusterer
                 var (a, b) = (bucket[x], bucket[y]);
                 if (!seen.Add((a, b))) continue;
                 if ((items[a].PublishedUtc - items[b].PublishedUtc).Duration() > options.MaxTimeGap) continue;
-                var score = MatchScore(title[a], title[b], titlePairs[a], titlePairs[b], all[a], all[b], phrases, Rarity, options);
+                var score = MatchScore(title[a], title[b], titlePairs[a], titlePairs[b], all[a], all[b], phrases, nameLike, Rarity, options);
                 if (score > 0) edges.Add((a, b, score));
             }
         }
@@ -157,10 +165,12 @@ public static class StoryClusterer
         HashSet<string> titleA, HashSet<string> titleB,
         HashSet<(string, string)> pairsA, HashSet<(string, string)> pairsB,
         HashSet<string> allA, HashSet<string> allB,
-        HashSet<(string, string)> phrases, Func<string, double> rarity, ClusterOptions o)
+        HashSet<(string, string)> phrases, Func<string, bool> nameLike, Func<string, double> rarity, ClusterOptions o)
     {
         var shared = titleA.Where(titleB.Contains).ToList();
         if (shared.Count < o.MinSharedTerms) return 0;
+        // A thin match (two terms) needs a name in common, not just two uncommon everyday words.
+        if (shared.Count < o.MinTermsWithoutName && !shared.Any(nameLike)) return 0;
 
         var shorter = Math.Max(1, Math.Min(titleA.Count, titleB.Count));
         if ((double)shared.Count / shorter < o.MinOverlap) return 0;
@@ -206,6 +216,31 @@ public static class StoryClusterer
         }
 
         return members.Where(m => m.Count > 0).ToList();
+    }
+
+    /// <summary>
+    /// Which words behave like names in this window's headlines. A word is name-like unless sentence-case headlines
+    /// mostly write it in lower case mid-headline: "Socceroos" and "Canberra" are name-like, "injury" and "suffers"
+    /// aren't. Headlines in Title Case or all lower case say nothing about capitals and are skipped, and a word only
+    /// ever seen first in a headline (or only in skipped ones) gets the benefit of the doubt.
+    /// </summary>
+    public static Func<string, bool> NameLikeWords(IEnumerable<string> headlines)
+    {
+        var capitalised = new Dictionary<string, int>();
+        var lower = new Dictionary<string, int>();
+        foreach (var headline in headlines)
+        {
+            var words = TextTools.TokeniseWithCase(headline).ToList();
+            var inner = words.Where(w => !w.First).ToList();
+            if (inner.Count == 0 || !headline.Any(char.IsUpper)) continue;                 // all lower case
+            if (inner.Count >= 3 && inner.Count(w => w.Capitalised) > 0.6 * inner.Count) continue; // Title Case
+            foreach (var w in inner)
+            {
+                var counts = w.Capitalised ? capitalised : lower;
+                counts[w.Token] = counts.GetValueOrDefault(w.Token) + 1;
+            }
+        }
+        return t => lower.GetValueOrDefault(t) <= capitalised.GetValueOrDefault(t);
     }
 
     private static HashSet<(string, string)> Pairs(List<string> seq)

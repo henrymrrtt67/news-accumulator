@@ -53,6 +53,8 @@
       { "Id": "brisbane-times",    "Name": "Brisbane Times",         "Owner": "nine",         "Location": "Brisbane & Queensland", "States": ["QLD"], "Latitude": -27.47, "Longitude": 153.03,      "FeedUrl": "https://www.brisbanetimes.com.au/rss/feed.xml", "Paywalled": true },
       { "Id": "watoday",           "Name": "WAtoday",                "Owner": "nine",         "Location": "Perth & WA", "States": ["WA"], "Latitude": -31.95, "Longitude": 115.86,       "FeedUrl": "https://www.watoday.com.au/rss/feed.xml", "Paywalled": true },
       { "Id": "afr",               "Name": "Australian Financial Review", "Owner": "nine",    "Location": "Nationwide", "FeedUrl": "https://www.afr.com/rss/feed.xml", "Paywalled": true },
+      { "Id": "9news",             "Name": "9News",                  "Owner": "nine",         "Location": "Nationwide", "FeedUrl": "https://www.9news.com.au/", "Enabled": false, "CheckOwnership": false,
+        "Note": "Not tracked: 9News has no public feed (its stories now appear on nine.com.au), and Nine's terms of use don't allow reading its sites with automated tools. Listed so its ownership is visible." },
 
       { "Id": "7news",             "Name": "7NEWS",                  "Owner": "seven",        "Location": "Nationwide", "FeedUrl": "https://7news.com.au/rss" },
       { "Id": "the-west",          "Name": "The West Australian",    "Owner": "seven",        "Location": "Perth & WA", "States": ["WA"], "Latitude": -31.95, "Longitude": 115.86,       "FeedUrl": "https://thewest.com.au/rss", "Paywalled": true },

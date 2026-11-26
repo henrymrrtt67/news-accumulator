@@ -87,16 +87,25 @@ public static partial class TextTools
     /// Splits text into lower-case content words: no stop words, possessives and
     /// simple plurals folded ("councils" → "council", "Albanese's" → "albanese").
     /// </summary>
-    public static IEnumerable<string> Tokenise(string? text)
+    public static IEnumerable<string> Tokenise(string? text) => TokeniseWithCase(text).Select(w => w.Token);
+
+    /// <summary>A content word, and how it was written: capitalised or not, and whether it opened the text.</summary>
+    public readonly record struct CasedToken(string Token, bool Capitalised, bool First);
+
+    /// <summary>As <see cref="Tokenise"/>, also saying whether each word was capitalised and whether it came first.</summary>
+    public static IEnumerable<CasedToken> TokeniseWithCase(string? text)
     {
         if (string.IsNullOrEmpty(text)) yield break;
 
         var sb = new StringBuilder();
+        var capitalised = false;
+        var first = true;
         foreach (var raw in (text + " ").Normalize(NormalizationForm.FormKC))
         {
             var ch = raw is '’' or '‘' ? '\'' : raw;
             if (char.IsLetterOrDigit(ch) || ch == '\'')
             {
+                if (sb.Length == 0) capitalised = char.IsUpper(ch);
                 sb.Append(char.ToLower(ch, CultureInfo.InvariantCulture));
                 continue;
             }
@@ -104,11 +113,13 @@ public static partial class TextTools
 
             var token = sb.ToString().Trim('\'');
             sb.Clear();
+            var wasFirst = first;
+            first = false;
             if (token.EndsWith("'s", StringComparison.Ordinal)) token = token[..^2];
             token = token.Replace("'", "");
             if (token.Length < 3 || IsDateNumber(token)) continue;
             if (StopWords.Contains(token)) continue;
-            yield return Stem(token);
+            yield return new CasedToken(Stem(token), capitalised, wasFirst);
         }
     }
 

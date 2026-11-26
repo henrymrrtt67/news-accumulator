@@ -145,7 +145,8 @@ public sealed class OwnershipChecker(HttpClient http, IOptions<SourceCatalog> ca
         var cat = catalog.Value;
         using var gate = new SemaphoreSlim(Math.Max(1, options.Value.MaxConcurrentChecks));
         var results = new ConcurrentBag<OwnershipResult>();
-        await Task.WhenAll(cat.Sources.Select(async source =>
+        // Sources marked CheckOwnership: false (e.g. 9News, whose terms forbid automated access) are never visited.
+        await Task.WhenAll(cat.Sources.Where(s => s.CheckOwnership).Select(async source =>
         {
             await gate.WaitAsync(ct);
             try { results.Add(await CheckAsync(source, ct)); }
