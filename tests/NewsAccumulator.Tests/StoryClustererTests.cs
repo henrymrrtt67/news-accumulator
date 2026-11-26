@@ -78,6 +78,94 @@ public class StoryClustererTests
         Assert.Contains(clusters, c => c.Order().SequenceEqual([1, 2]));
     }
 
+    // Reported 26 Nov 2026: a China travel piece grouped with a Terracotta Warriors exhibition in Canberra. They share
+    // only "China" and "lifetime": half of the short headline, but a small part of the long one.
+    private static List<ClusterItem> ChinaStories() => Filler().Concat(
+    [
+        Item(1, "Adding China to a trip of a lifetime"),
+        Item(2, "Meet the Terracotta Warriors at the National Museum of Australia in Canberra – a once-in-a-lifetime chance to stand face to face with the army of China’s first emperor", 15),
+    ]).ToList();
+
+    [Fact]
+    public void Two_shared_words_are_not_enough_when_the_other_headline_is_much_longer()
+    {
+        Assert.DoesNotContain(StoryClusterer.Cluster(ChinaStories()), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void Without_the_longer_headline_rule_those_china_stories_would_be_grouped()
+    {
+        var clusters = StoryClusterer.Cluster(ChinaStories(), new ClusterOptions { MinThinOverlapOfLonger = 0 });
+        Assert.Contains(clusters, c => c.Contains(1) && c.Contains(2));
+    }
+
+    // From the 26 Nov 2026 audit: pairs grouped only by words for the kind of thing that happened.
+    [Theory]
+    [InlineData("Beau Lamarre-Condon found guilty in double murder trial", "Man found guilty of murder after claiming partner caused her own death")]
+    [InlineData("Zak Rodney Cleminson: Bail granted for man accused of an alleged obscene act at a Geraldton shopping centre", "Mother accused of attempted murder of two boys granted bail")]
+    [InlineData("Recycling program hits major milestone", "Moree Hospital redevelopment hits a major milestone")]
+    [InlineData("St George High School celebrates Year 12 graduation and formal", "Waikerie High School students celebrate 2026 Ag Town victory")]
+    [InlineData("Sutcliffe joins Bulldogs coaching staff", "Devils delight as Wright becomes a Swan; Riding joins Bulldogs")]
+    [InlineData("'Elephant in the room'. How did family members get away with home invasion?", "Eddie Nelson announced as Home and Away's newest cast member")]
+    [InlineData("Another five local businesses we love this Christmas", "Five minutes of fury: Beach rugby action on the beachfront and cash to local businesses")]
+    public void Words_for_the_kind_of_event_dont_make_the_same_story(string a, string b)
+    {
+        var items = Filler().Concat([Item(1, a), Item(2, b, 3)]).ToList();
+        Assert.DoesNotContain(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    // And pairs from the same audit that are the same story, which those words mustn't split.
+    [Theory]
+    [InlineData("Inflation jumps to 4.9 per cent as Jane Hume attacks Labor over rising prices", "Inflation hits 4.9 per cent, leaving government in damage control")]
+    [InlineData("'Right attitude': AFL star's driving charge dismissed", "Sydney Swans player has driving charge dismissed by judge")]
+    [InlineData("Teenage boy flown to hospital after allegedly being shot by arrow", "Teenage boys face children's court after boy allegedly shot with arrow in Kempsey")]
+    [InlineData("'Faecal contamination indicator' found in drinking water of nine Hunter schools", "Illness-causing bacteria found in Hunter schools' water supply")]
+    [InlineData("Revealed: three in five ACT public schools will have budgets cut", "ACT data reveals which schools will face the biggest budget cuts")]
+    [InlineData("'Not random': four charged over botched kidnap attempt", "Lidcombe, NSW: Men charged over botched kidnapping attempt as police allegedly find guns, duct tape, bleach")]
+    public void Same_story_pairs_still_group(string a, string b)
+    {
+        var items = Filler().Concat([Item(1, a), Item(2, b, 3)]).ToList();
+        Assert.Contains(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void The_outlets_own_town_doesnt_link_its_stories()
+    {
+        const string portLincoln = "Port Lincoln & Eyre Peninsula";
+        var items = Filler().Concat(
+        [
+            new ClusterItem(1, "Man arrested after Port Lincoln building site theft", "", T0, portLincoln),
+            new ClusterItem(2, "Christmas celebrations to light up Port Lincoln foreshore", "", T0.AddHours(2), portLincoln),
+        ]).ToList();
+        Assert.DoesNotContain(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void A_town_named_by_an_outlet_elsewhere_still_counts()
+    {
+        // Only one of the outlets serves the ACT, so "ACT" is still evidence.
+        var items = Filler().Concat(
+        [
+            new ClusterItem(1, "Revealed: three in five ACT public schools will have budgets cut", "", T0, "Canberra & the ACT"),
+            new ClusterItem(2, "ACT data reveals which schools will face the biggest budget cuts", "", T0.AddHours(2)),
+        ]).ToList();
+        Assert.Contains(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void Dated_editions_of_a_regular_piece_are_separate()
+    {
+        var items = Filler().Concat([Item(1, "Sudoku – Easy (25/11/2026)"), Item(2, "Sudoku – Easy (26/11/2026)", 20)]).ToList();
+        Assert.DoesNotContain(StoryClusterer.Cluster(items), c => c.Contains(1) && c.Contains(2));
+    }
+
+    [Fact]
+    public void Generic_words_are_stored_as_the_tokeniser_writes_them()
+    {
+        Assert.Contains("christma", StoryClusterer.GenericWords);
+        Assert.Contains("businesse", StoryClusterer.GenericWords);
+    }
+
     [Theory]
     [InlineData("socceroo", true)]   // always capitalised mid-headline
     [InlineData("beardman", true)]

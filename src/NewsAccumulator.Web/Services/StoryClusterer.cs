@@ -1,6 +1,10 @@
+using System.Text.RegularExpressions;
+
 namespace NewsAccumulator.Web.Services;
 
-public sealed record ClusterItem(int Id, string Title, string Summary, DateTime PublishedUtc);
+/// <param name="Place">The area the outlet serves (its Location), for local outlets. Its words are in most of the
+/// outlet's headlines, so two outlets serving the same town sharing them says nothing about the event.</param>
+public sealed record ClusterItem(int Id, string Title, string Summary, DateTime PublishedUtc, string? Place = null);
 
 public sealed class ClusterOptions
 {
@@ -47,6 +51,13 @@ public sealed class ClusterOptions
     /// suffers ACL injury" share "suffers" and "injury" but nothing that says they're the same event.
     /// </summary>
     public int MinTermsWithoutName { get; init; } = 3;
+
+    /// <summary>
+    /// A thin match (fewer than <see cref="MinTermsWithoutName"/> shared terms) must also make up this share of the
+    /// longer headline. "Adding China to a trip of a lifetime" and a 15-word headline about the Terracotta Warriors
+    /// share "China" and "lifetime": half of the short one, but too little of the long one to be the same story.
+    /// </summary>
+    public double MinThinOverlapOfLonger { get; init; } = 0.25;
 }
 
 /// <summary>
@@ -68,7 +79,7 @@ public sealed class ClusterOptions
 ///  2. Matches are merged strongest first, and two groups only merge when
 ///     most of their members match each other (average linkage).
 /// </summary>
-public static class StoryClusterer
+public static partial class StoryClusterer
 {
     public static IReadOnlyList<IReadOnlyList<int>> Cluster(IReadOnlyList<ClusterItem> items, ClusterOptions? options = null)
     {
@@ -113,6 +124,8 @@ public static class StoryClusterer
                 pairDf[p] = pairDf.GetValueOrDefault(p) + 1;
         var phrases = pairDf.Where(kv => kv.Value >= options.PhraseMinHeadlines).Select(kv => kv.Key).ToHashSet();
         var nameLike = NameLikeWords(distinct.Select(k => items[k].Title));
+        var place = items.Select(i => TextTools.Tokenise(i.Place).ToHashSet()).ToArray();
+        var dates = items.Select(i => HeadlineDates(i.Title)).ToArray();
 
         // Candidate pairs share at least one headline word.
         var index = new Dictionary<string, List<int>>();
@@ -150,7 +163,11 @@ public static class StoryClusterer
                 var (a, b) = (bucket[x], bucket[y]);
                 if (!seen.Add((a, b))) continue;
                 if ((items[a].PublishedUtc - items[b].PublishedUtc).Duration() > options.MaxTimeGap) continue;
-                var score = MatchScore(title[a], title[b], titlePairs[a], titlePairs[b], all[a], all[b], phrases, nameLike, Rarity, options);
+                // Dated editions of a regular piece ("Sudoku (25/11/2026)", "Sudoku (26/11/2026)") are different pieces.
+                if (dates[a].Count > 0 && dates[b].Count > 0 && !dates[a].Overlaps(dates[b])) continue;
+                // A town both outlets serve is in most of their headlines; a place named by an outlet elsewhere still counts.
+                bool Weak(string t) => GenericWords.Contains(t) || (place[a].Contains(t) && place[b].Contains(t));
+                var score = MatchScore(title[a], title[b], titlePairs[a], titlePairs[b], all[a], all[b], phrases, nameLike, Weak, Rarity, options);
                 if (score > 0) edges.Add((a, b, score));
             }
         }
@@ -165,15 +182,20 @@ public static class StoryClusterer
         HashSet<string> titleA, HashSet<string> titleB,
         HashSet<(string, string)> pairsA, HashSet<(string, string)> pairsB,
         HashSet<string> allA, HashSet<string> allB,
-        HashSet<(string, string)> phrases, Func<string, bool> nameLike, Func<string, double> rarity, ClusterOptions o)
+        HashSet<(string, string)> phrases, Func<string, bool> nameLike, Func<string, bool> weak, Func<string, double> rarity, ClusterOptions o)
     {
         var shared = titleA.Where(titleB.Contains).ToList();
-        if (shared.Count < o.MinSharedTerms) return 0;
+        // Only words that could single out an event count towards the minimums: not words for the kind of thing
+        // that happened ("found guilty", "granted bail") or the outlet's own town. They still add to the score.
+        var telling = shared.Where(t => !weak(t)).ToList();
+        if (telling.Count < o.MinSharedTerms) return 0;
         // A thin match (two terms) needs a name in common, not just two uncommon everyday words.
-        if (shared.Count < o.MinTermsWithoutName && !shared.Any(nameLike)) return 0;
+        if (telling.Count < o.MinTermsWithoutName && !telling.Any(nameLike)) return 0;
 
         var shorter = Math.Max(1, Math.Min(titleA.Count, titleB.Count));
         if ((double)shared.Count / shorter < o.MinOverlap) return 0;
+        var longer = Math.Max(1, Math.Max(titleA.Count, titleB.Count));
+        if (telling.Count < o.MinTermsWithoutName && (double)telling.Count / longer < o.MinThinOverlapOfLonger) return 0;
 
         // Collapse shared words joined by a frequent phrase into one term,
         // scored by its rarest word.
@@ -242,6 +264,32 @@ public static class StoryClusterer
         }
         return t => lower.GetValueOrDefault(t) <= capitalised.GetValueOrDefault(t);
     }
+
+    /// <summary>
+    /// Words that say what kind of thing happened, or are common in local headlines, but not which event: two bail
+    /// hearings, two school celebrations or two councils "hitting a major milestone" share them. Shared, they add to
+    /// the score but don't count towards the terms a match needs. Written as in headlines; stored as the tokeniser
+    /// produces them ("Christmas" → "christma", "businesses" → "businesse").
+    /// </summary>
+    public static readonly IReadOnlySet<string> GenericWords = TextTools.Tokenise(string.Join(' ',
+        // Courts and crime
+        "accused alleged allegedly arrest arrested bail court granted guilty murder police people men women",
+        // Milestones, events, community notices
+        "hits major big milestone celebrates celebration community local event annual program help joins welcome",
+        "appeal business businesses things guide plan calls urges warns opens returns wins free christmas festive cheer spreads",
+        // Places and institutions in general
+        "high home away city regional state australia australian car",
+        // Elections and sport
+        "election vote voters ahead game potential",
+        // Numbers and deals
+        "three four five six ten deals sale currently")).ToHashSet(StringComparer.Ordinal);
+
+    // Slashes only: "5.4 per cent" is a figure, not 5 April.
+    [GeneratedRegex(@"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")] private static partial Regex DatePattern();
+
+    /// <summary>Day/month dates written in a headline ("25/11/2026" → "25/11"), for telling dated editions apart.</summary>
+    internal static HashSet<string> HeadlineDates(string headline) =>
+        DatePattern().Matches(headline).Select(m => $"{int.Parse(m.Groups[1].Value)}/{int.Parse(m.Groups[2].Value)}").ToHashSet();
 
     private static HashSet<(string, string)> Pairs(List<string> seq)
     {

@@ -72,7 +72,7 @@ public sealed class StoryService(
             .ToDictionary(a => a.Id);
 
         var clusters = StoryClusterer.Cluster(
-            articles.Values.Select(a => new ClusterItem(a.Id, a.Title, a.Summary, a.PublishedUtc)).ToList());
+            articles.Values.Select(a => new ClusterItem(a.Id, a.Title, a.Summary, a.PublishedUtc, a.Source.IsNationwide ? null : a.Source.Location)).ToList());
 
         var activeOwners = cat.ActiveOwners.ToList();
         var stories = clusters.Select(ids =>
