@@ -96,6 +96,12 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     /// Points are rounded to ~10 km before they're stored, and live only in the reader's cookie:
     /// nothing is logged or saved on the server.
     /// </summary>
+    /// <summary>How many articles the stories are built from. The front page asks this while it waits for the first poll.</summary>
+    [HttpGet("status")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Status(CancellationToken ct) =>
+        Json(new { articles = (await stories.GetAsync(ct)).ArticleCount });
+
     [HttpGet("near")]
     public IActionResult Near(string? at, string? mode, string? returnUrl)
     {

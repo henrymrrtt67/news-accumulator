@@ -423,6 +423,7 @@ a.cat-label:hover { color: var(--text); text-decoration: none; }
 
 /* ---------- Who owns what: long outlet lists fold after ten (sources-more.js) ---------- */
 .js .feeds[data-collapsible]:not(.expanded) tr.extra { display: none; }
+html:not(.js) .js-only { display: none; }
 .show-more-outlets { margin-top: 8px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
 .show-more-outlets:hover { text-decoration: underline; }
 

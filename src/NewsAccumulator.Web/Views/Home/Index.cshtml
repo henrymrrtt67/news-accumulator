@@ -108,6 +108,10 @@
     <script src="~/js/near-me.js" asp-append-version="true"></script>
     <script src="~/js/area-map.js" asp-append-version="true"></script>
     <script src="~/js/owner-picker.js" asp-append-version="true"></script>
+    @if (Model.TotalArticles == 0)
+    {
+        <script src="~/js/wait-for-stories.js" asp-append-version="true"></script>
+    }
 }
 
 <div class="toolbar">
@@ -218,9 +222,10 @@
 
 @if (Model.TotalArticles == 0)
 {
-    <div class="empty">
+    <div class="empty" data-wait-for-stories data-status-url="@Url.Action("Status")">
         <h2>Fetching the first round of feeds…</h2>
-        <p>This takes about 20 seconds on first start. Refresh the page shortly.</p>
+        <p>This takes about 20 seconds on first start. <span class="js-only">The stories will appear here by themselves.</span></p>
+        <noscript><p>Refresh the page shortly.</p></noscript>
     </div>
 }
 else if (Model.Stories.Count == 0 && q is not null)
