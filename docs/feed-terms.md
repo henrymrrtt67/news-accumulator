@@ -47,3 +47,11 @@ can be.
    aggregation carries here.
 
 The subscription system works the same whichever option is chosen. It can be switched on once this is settled.
+
+## Decision (27 November 2026)
+
+Bullpen went **freemium** (option 3): the news stays free, and subscriptions pay for Bullpen's own analysis
+(coverage-gap reports, the owner filter, 14-day search). One thing to keep in mind: the paid lists still show
+publishers' headlines and feed excerpts, linking to the originals, in the same way the free pages do. That is much less
+exposed than charging for the news itself, but it isn't nothing, and the permission requests in option 1 are still
+worth making.

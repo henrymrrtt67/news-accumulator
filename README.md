@@ -17,8 +17,9 @@ Open http://localhost:5062. On first start the app polls every feed (about 20 se
 fresh. The same folder holds `accounts.db` (readers' accounts) and `keys/` (sign-in keys): don't delete those
 unless you mean to remove every account.
 
-The news pages need a signed-in subscriber or an administrator (see [Subscriptions](#subscriptions)). For local
-work, create an administrator account by setting `Admin__Email` and `Admin__InitialPassword` before `dotnet run`.
+The news is free; subscribers get extra features (see [Subscriptions](#subscriptions)). For local work, create an
+administrator account, which has every feature, by setting `Admin__Email` and `Admin__InitialPassword` before
+`dotnet run`.
 
 Tests:
 
@@ -40,8 +41,19 @@ Without the Stripe variables the site runs, and readers can register, but can't 
 
 ## Subscriptions
 
-Readers need an account and an active subscription to see the news pages (front page, stories, search, Who owns
-what, owner profiles). The welcome, about, pricing, register and sign-in pages are open to everyone.
+Freemium. The news is free for everyone, with no account: the front page, stories, 48-hour search, Who owns what,
+owner profiles and the coverage-gaps overview. Subscribers (and administrators) also get features built only from
+Bullpen's own analysis, which keeps the paid part clear of the publishers' feed terms
+([docs/feed-terms.md](docs/feed-terms.md)):
+
+| Feature | Free | Subscribers |
+|---|---|---|
+| Coverage-gap reports (`/gaps/{owner}`: widely covered stories, carried by 3+ owners, that the owner didn't run) | Counts and the top 3 | Every gap |
+| Owner filter and "only these owners" | Not applied; a notice explains | Yes |
+| Headline search | Last 48 hours (7 days for slow outlets), plus a count of older matches | Also every matching headline from the last 14 days (`Stories:ArchiveDays`) |
+
+Subscriber features are checked through `PremiumAccess`, which uses the same rule as everywhere else
+(`SubscriptionAccess.HasAccess`).
 
 | Plan | Price (AUD) | Renews |
 |---|---|---|
@@ -51,7 +63,7 @@ what, owner profiles). The welcome, about, pricing, register and sign-in pages a
 | 1 year (`year`) | $30 | every year |
 
 Plans renew automatically until the reader cancels (from their account page, which opens Stripe's customer portal).
-After cancelling they keep reading until the end of the period they've paid for.
+After cancelling they keep the subscriber features until the end of the period they've paid for.
 
 **How it fits together**
 
@@ -59,7 +71,7 @@ After cancelling they keep reading until the end of the period they've paid for.
 - Payment is by Stripe Checkout (Stripe's hosted page): card details never reach the app.
 - Stripe tells the app about payments, renewals, cancellations and failed payments through a webhook
   (`POST /stripe/webhook`, signature checked). The app then fetches the subscription's latest state and saves it.
-- Access is checked against the account on every request (`SubscriptionAccess.HasAccess`), so it stops the moment the
+- Subscriber features are checked against the account on every request (`SubscriptionAccess.HasAccess`), so they stop the moment the
   paid period ends, even for someone already signed in. A renewing subscription gets 2 hours' leeway
   (`Subscriptions:RenewalLeewayHours`) for Stripe to renew it; a failed renewal keeps access for 3 days
   (`PastDueGraceDays`) while Stripe retries the card.
