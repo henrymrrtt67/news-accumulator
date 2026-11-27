@@ -1,4 +1,4 @@
-﻿@model StoryListViewModel
+@model StoryListViewModel
 @inject Microsoft.Extensions.Options.IOptions<SourceCatalog> Catalog
 @{
     // "ABC", "ABC and SBS", "ABC, SBS and Nine Entertainment"
@@ -138,6 +138,7 @@
             <summary>
                 <span class="muted">Owners</span>
                 <span class="owner-picker-value">@(Model.OwnerFilters.Count switch { 0 => "All", 1 => Model.OwnerFilters[0].Name, var n => $"{n} selected" })</span>
+                @if (!Model.IsSubscriber) { <span class="premium-tag">Subscribers</span> }
             </summary>
             <div class="owner-menu" role="group" aria-label="Choose owners">
                 @foreach (var o in Model.Owners)
@@ -220,6 +221,17 @@
     }
 </div>
 
+@if (Model.LockedOwners.Count > 0)
+{
+    <div class="notice locked">
+        <strong>Filtering by owner is for subscribers.</strong>
+        You picked @string.Join(", ", Model.LockedOwners.Select(o => o.Name)); showing every owner instead.
+        Subscribers can filter by any owners, see the stories only they covered, and read every
+        <a asp-controller="Gaps" asp-action="Index">coverage gap</a>.
+        <a asp-controller="Subscribe" asp-action="Pricing">See plans from $2</a>
+    </div>
+}
+
 @if (Model.TotalArticles == 0)
 {
     <div class="empty" data-wait-for-stories data-status-url="@Url.Action("Status")">
@@ -269,4 +281,35 @@ else
             <partial name="_StoryCard" model="Model.Stories[i]" />
         }
     </div>
+}
+
+@* Search past the story window (up to 14 days): subscribers see the headlines, everyone else how many there are. *@
+@if (Model.Search is { } searched && Model.ArchiveMatchCount > 0)
+{
+    @if (Model.IsSubscriber)
+    {
+        <section class="archive">
+            <h2>Older headlines matching “@q”</h2>
+            <p class="muted small">From the last 14 days, no longer grouped into stories. Newest first.</p>
+            <ul class="archive-list">
+                @foreach (var a in Model.ArchiveMatches)
+                {
+                    <li>
+                        <a href="@a.Url" target="_blank" rel="noopener">@Html.Raw(searched.Highlight(a.Title))</a>
+                        <span class="muted small">@a.Source.Name · <partial name="_OwnerChip" model="a.Owner" /> · @Display.LocalDate(a.PublishedUtc)</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else
+    {
+        <div class="account-card locked">
+            <h2>Older headlines matching “@q”: @Model.ArchiveMatchCount more from the last 14 days</h2>
+            <p class="muted">Free search covers the last 48 hours. Subscribers search back 14 days. From $2 for two weeks.</p>
+            <div class="welcome-actions">
+                <a class="button primary" asp-controller="Subscribe" asp-action="Pricing">See plans</a>
+            </div>
+        </div>
+    }
 }

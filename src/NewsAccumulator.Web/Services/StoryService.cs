@@ -10,7 +10,13 @@ public sealed class StoryOptions
 {
     /// <summary>How far back the front page looks.</summary>
     public int WindowHours { get; set; } = 48;
+
+    /// <summary>How far back subscribers' search reaches. No more than Polling:RetentionDays, which is what's kept.</summary>
+    public int ArchiveDays { get; set; } = 14;
 }
+
+/// <summary>An article older than the story window, found by the subscribers' 14-day search.</summary>
+public sealed record ArchivedArticle(int Id, string Title, string Url, DateTime PublishedUtc, SourceDefinition Source, OwnerGroup Owner);
 
 /// <summary>
 /// Builds stories (clusters of articles) from the database. Clustering runs
@@ -197,6 +203,45 @@ public sealed class StoryService(
     /// <summary>The front page's featured space, from every story (not the page's filters).</summary>
     public async Task<FeaturedSet> FeaturedAsync(CancellationToken ct) =>
         Featured.Pick((await GetAsync(ct)).Stories, clock.GetUtcNow().UtcDateTime);
+
+    /// <summary>
+    /// Headlines matching the search from the last <see cref="StoryOptions.ArchiveDays"/> days that are no longer in a
+    /// story (older than their outlet's window), newest first. Subscribers see them; others see how many there are.
+    /// </summary>
+    public async Task<IReadOnlyList<ArchivedArticle>> SearchArchiveAsync(HeadlineSearch search, CancellationToken ct, int max = 200)
+    {
+        var inStories = (await GetAsync(ct)).Stories.SelectMany(s => s.Articles).Select(a => a.Id).ToHashSet();
+        var since = clock.GetUtcNow().UtcDateTime.AddDays(-options.Value.ArchiveDays);
+        var cat = catalog.Value;
+
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<NewsDbContext>();
+        var rows = await db.Articles.AsNoTracking()
+            .Where(a => a.PublishedUtc >= since)
+            .Select(a => new { a.Id, a.Title, a.Url, a.SourceId, a.PublishedUtc })
+            .ToListAsync(ct);
+
+        return rows
+            .Where(r => !inStories.Contains(r.Id) && search.Matches(r.Title))
+            .Select(r => (r, src: cat.FindSource(r.SourceId)))
+            .Where(x => x.src is not null && cat.FindOwner(x.src.Owner) is not null)
+            .OrderByDescending(x => x.r.PublishedUtc)
+            .Take(max)
+            .Select(x => new ArchivedArticle(x.r.Id, x.r.Title, x.r.Url, x.r.PublishedUtc, x.src!, cat.FindOwner(x.src!.Owner)!))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Coverage gaps: widely covered stories (carried by at least <paramref name="minOwners"/> owner groups) that the
+    /// owner didn't run, most widely covered first.
+    /// </summary>
+    public async Task<IReadOnlyList<Story>> GapsAsync(string ownerKey, CancellationToken ct, int minOwners = 3) =>
+        (await GetAsync(ct)).Stories
+            .Where(s => s.CoveredBy.Count >= minOwners && s.CoveredBy.All(o => o.Key != ownerKey))
+            .OrderByDescending(s => s.CoveredBy.Count)
+            .ThenByDescending(s => s.Articles.Count)
+            .ThenByDescending(s => s.LatestUtc)
+            .ToList();
 
     public async Task<Story?> FindAsync(int id, CancellationToken ct) =>
         (await GetAsync(ct)).Stories.FirstOrDefault(s => s.Id == id || s.Articles.Any(a => a.Id == id));

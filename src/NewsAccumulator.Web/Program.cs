@@ -64,8 +64,8 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // https when deployed behind TLS
     o.ExpireTimeSpan = TimeSpan.FromDays(30);
     o.SlidingExpiration = true;
-    o.LoginPath = "/welcome";         // signed out: the intro page, with subscribe and sign-in buttons
-    o.AccessDeniedPath = "/pricing";  // signed in without an active subscription
+    o.LoginPath = "/account/signin";  // pages that need an account
+    o.AccessDeniedPath = "/pricing";  // subscriber-only pages, signed in without an active subscription
     o.Events.OnRedirectToAccessDenied = ctx =>
     {
         // Admin pages: a plain 403, not the pricing page.
@@ -90,6 +90,7 @@ builder.Services.Configure<SubscriptionOptions>(builder.Configuration.GetSection
 builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
 builder.Services.AddSingleton<IPaymentGateway, StripeGateway>();
 builder.Services.AddScoped<SubscriptionUpdater>();
+builder.Services.AddScoped<PremiumAccess>();
 builder.Services.AddHostedService<SubscriptionExpiryService>();
 
 builder.Services.AddHttpClient<FeedFetcher>(http =>

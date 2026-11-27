@@ -1,0 +1,44 @@
+@model NewsAccumulator.Web.Controllers.GapsController.GapsPage
+@{
+    var o = Model.Owner;
+    ViewData["Title"] = $"What {o.Name} didn't cover";
+}
+
+<p class="crumb"><a asp-action="Index">← Coverage gaps</a></p>
+<header class="profile-header" style="--c:@o.Colour">
+    <h1><span class="profile-dot" aria-hidden="true"></span>What @o.Name didn't cover</h1>
+    <p class="muted">
+        @Display.Plural(Model.Total, "widely covered story") in the last @Model.WindowHours hours that none of
+        @o.Name's outlets ran, out of @Model.WidelyCovered carried by @NewsAccumulator.Web.Controllers.GapsController.MinOwners or more owners.
+        <a asp-controller="Sources" asp-action="Owner" asp-route-key="@o.Key">About @o.Name</a>
+    </p>
+</header>
+
+@if (Model.Total == 0)
+{
+    <div class="empty"><p>@o.Name ran every widely covered story right now.</p></div>
+}
+else
+{
+    <div class="stories">
+        @foreach (var story in Model.Shown)
+        {
+            <partial name="_StoryCard" model="story" />
+        }
+    </div>
+
+    @if (!Model.IsSubscriber && Model.Total > Model.Shown.Count)
+    {
+        <div class="account-card locked">
+            <h2>@Display.Plural(Model.Total - Model.Shown.Count, "more gap") for subscribers</h2>
+            <p class="muted">Subscribers see every gap for every owner, plus the owner filter and search back 14 days. From $2 for two weeks.</p>
+            <div class="welcome-actions">
+                <a class="button primary" asp-controller="Subscribe" asp-action="Pricing">See plans</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="button" asp-controller="Account" asp-action="SignIn" asp-route-returnUrl="@Context.Request.Path">Sign in</a>
+                }
+            </div>
+        </div>
+    }
+}

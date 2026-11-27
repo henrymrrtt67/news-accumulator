@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NewsAccumulator.Web.Models;
@@ -8,14 +7,19 @@ using NewsAccumulator.Web.ViewModels;
 
 namespace NewsAccumulator.Web.Controllers;
 
-/// <summary>The news pages need an active subscription; the intro pages (welcome, about) are open to everyone.</summary>
-[Authorize(Policy = SubscriptionAccess.SubscriberPolicy)]
-public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog) : Controller
+/// <summary>The news is free. Subscribers also get the owner filter and search back 14 days (see <see cref="PremiumAccess"/>).</summary>
+public class HomeController(StoryService stories, IOptions<SourceCatalog> catalog, PremiumAccess premium) : Controller
 {
     /// <summary>Front page. ?view=top|latest, ?owner=key[,key…], ?exclusive=true (only the chosen owners), ?category=local|world|business|sport, ?sub=sub-tab (Sport: football|soccer|…|cricket|other; Business: finance|tech|energy|industry|health|media|other), ?q=headline search, ?location=nationwide|state code, ?local=true (local outlets only). ?sport= is the older name for ?sub= within Sport.</summary>
     [HttpGet("")]
     public async Task<IActionResult> Index(string? view, string[]? owner, bool exclusive, string? category, string? sub, string? sport, string? q, string? location, bool local, CancellationToken ct)
     {
+        // First visit: show the welcome page once. Only for the plain front page, so shared links to a search,
+        // filter or story always open as sent.
+        if (!Request.Cookies.ContainsKey(WelcomedCookie) && User.Identity?.IsAuthenticated != true && !Request.QueryString.HasValue && HttpMethods.IsGet(Request.Method))
+            return RedirectToAction(nameof(Welcome));
+
+        var subscriber = await premium.IsSubscriberAsync(User);
         var search = HeadlineSearch.Parse(q);
         // A search with no tab chosen looks at every story, newest first: "Widely covered" would hide most matches.
         var storyView = string.Equals(view, "latest", StringComparison.OrdinalIgnoreCase) || (view is null && search is not null)
@@ -25,6 +29,9 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         // the list is kept in catalogue order so the same choice always gives the same URL.
         var ownerKeys = (owner ?? []).SelectMany(o => o.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var ownerFilters = catalog.Value.ActiveOwners.Where(o => ownerKeys.Contains(o.Key)).ToList();
+        // The owner filter is a subscriber feature: for anyone else it isn't applied, and the page says why.
+        IReadOnlyList<OwnerGroup> lockedOwners = [];
+        if (!subscriber && ownerFilters.Count > 0) (lockedOwners, ownerFilters) = (ownerFilters, []);
         if (ownerFilters.Count == 0) exclusive = false;
         var categoryFilter = Categoriser.FromSlug(category);
         // Sub-tab (?sub=, or the older ?sport=). A sub-tab belongs to one category, so it selects that category too.
@@ -50,6 +57,8 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             var ids = featured.StoryIds.ToHashSet();
             list = list.Where(s => !ids.Contains(s.Id)).ToList();
         }
+        // Search also looks past the story window (up to 14 days): subscribers see those headlines, others the count.
+        var archive = search is null ? [] : await stories.SearchArchiveAsync(search, ct);
         var counts = await stories.CountByCategoryAsync(filter, ct);
         var subCounts = await stories.CountBySubAsync(filter, ct);
 
@@ -77,6 +86,10 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
             Exclusive = exclusive,
             TotalArticles = snapshot.ArticleCount,
             BuiltUtc = snapshot.BuiltUtc,
+            IsSubscriber = subscriber,
+            LockedOwners = lockedOwners,
+            ArchiveMatches = subscriber ? archive : [],
+            ArchiveMatchCount = archive.Count,
         });
     }
 
@@ -100,7 +113,6 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     public async Task<IActionResult> Status(CancellationToken ct) =>
         Json(new { articles = (await stories.GetAsync(ct)).ArticleCount });
 
-    [AllowAnonymous]
     [HttpGet("near")]
     public IActionResult Near(string? at, string? mode, string? returnUrl)
     {
@@ -145,15 +157,21 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
     private UserArea? ReaderArea(NearPreference? preference) =>
         preference?.ActivePoint is { } point ? Proximity.Locate(point, catalog.Value.EnabledSources) : null;
 
-    /// <summary>
-    /// The landing page: what the site does, with live numbers and a real example story. Signed-out visitors to any
-    /// news page are sent here (with a returnUrl), so it also offers subscribing and signing in.
-    /// </summary>
-    [AllowAnonymous]
+    /// <summary>Set once the reader has seen the welcome page, so the front page stops sending them there.</summary>
+    public const string WelcomedCookie = "welcomed";
+
+    /// <summary>The landing page: what the site does, with live numbers and a real example story.</summary>
     [HttpGet("welcome")]
-    public async Task<IActionResult> Welcome(string? returnUrl, CancellationToken ct)
+    public async Task<IActionResult> Welcome(CancellationToken ct)
     {
-        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+        Response.Cookies.Append(WelcomedCookie, "1", new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            MaxAge = TimeSpan.FromDays(365),
+        });
         var cat = catalog.Value;
         var snapshot = await stories.GetAsync(ct);
         var featured = await stories.FeaturedAsync(ct);
@@ -174,11 +192,9 @@ public class HomeController(StoryService stories, IOptions<SourceCatalog> catalo
         });
     }
 
-    [AllowAnonymous]
     [HttpGet("about")]
     public IActionResult About() => View();
 
-    [AllowAnonymous]
     [Route("error")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? code)

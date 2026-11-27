@@ -55,10 +55,7 @@
         }
 
         <div class="welcome-actions">
-            @if (Model.HasAccess)
-            {
-                <a class="button primary" asp-controller="Home" asp-action="Index">Read today's news →</a>
-            }
+            <a class="button @(Model.HasAccess ? "primary" : "")" asp-controller="Home" asp-action="Index">Read today's news →</a>
             @if (u.StripeCustomerId is not null && Model.PaymentsConfigured)
             {
                 <form method="post" asp-action="Billing">
@@ -67,7 +64,7 @@
             }
             @if (!Model.IsAdmin && u.SubscriptionStatus is not (SubscriptionStatus.Active or SubscriptionStatus.PastDue))
             {
-                <a class="button @(Model.HasAccess ? "" : "primary")" asp-controller="Subscribe" asp-action="Pricing">Choose a plan</a>
+                <a class="button primary" asp-controller="Subscribe" asp-action="Pricing">Choose a plan</a>
             }
         </div>
         @if (u.StripeCustomerId is not null)

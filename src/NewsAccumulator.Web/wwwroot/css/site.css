@@ -481,3 +481,22 @@ html:not(.js) .js-only { display: none; }
 .admin-actions form { display: flex; gap: 4px; margin: 0; }
 .admin-actions input { width: 64px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
 .admin-actions .button { font-size: 12px; padding: 4px 8px; }
+
+/* ---------- Freemium: subscriber features ---------- */
+.premium-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
+.notice.locked, .account-card.locked { border-left: 4px solid var(--warn); }
+.pricing-features { margin: 18px 0 8px; padding-left: 20px; }
+.pricing-features li { margin: 6px 0; }
+.gaps { margin: 36px 0; }
+.gaps h1 { font-size: 36px; margin-bottom: 10px; }
+.gaps-list { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 10px; }
+.gaps-list li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: var(--radius); padding: 12px 16px; }
+.gaps-list p { margin: 4px 0 0; }
+.gaps-owner { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.gaps-owner:hover { text-decoration: none; }
+.gaps-count { margin-left: auto; font-family: var(--headline); font-size: 18px; font-weight: 700; }
+.archive { margin: 30px 0; }
+.archive h2 { font-size: 20px; margin-bottom: 4px; }
+.archive-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
+.archive-list li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.archive-list a { color: var(--text); font-weight: 600; }

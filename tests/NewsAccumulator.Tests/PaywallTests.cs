@@ -38,7 +38,54 @@ public sealed class PaywallApp : WebApplicationFactory<Program>
         try { Directory.Delete(_dir, recursive: true); } catch (IOException) { }
     }
 
-    public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+    /// <summary>A browser that has already seen the welcome page (so the front page doesn't redirect there).</summary>
+    public HttpClient Browser(bool welcomed = true)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        if (welcomed) client.GetAsync("/welcome").GetAwaiter().GetResult();
+        return client;
+    }
+
+    private readonly SemaphoreSlim _seedLock = new(1, 1);
+    private bool _seeded;
+
+    /// <summary>
+    /// Five stories carried by Nine, Seven and SBS but not the ABC (five ABC coverage gaps), plus a four-day-old
+    /// headline mentioning Zanzibar, past the story window but inside 14-day search.
+    /// </summary>
+    public async Task SeedNewsAsync()
+    {
+        await _seedLock.WaitAsync();
+        try
+        {
+            if (_seeded) return;
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<NewsAccumulator.Web.Data.NewsDbContext>();
+            var now = DateTime.UtcNow;
+            var n = 0;
+            void Add(string source, string title, DateTime published) => db.Articles.Add(new Article
+            {
+                SourceId = source, Title = title, Url = $"https://example.test/{++n}", Summary = "",
+                PublishedUtc = published, FirstSeenUtc = published, LastSeenUtc = published,
+            });
+            string[] headlines =
+            [
+                "Harbour ferry fleet grounded after engine faults found",
+                "Treasurer unveils surprise housing deposit scheme overhaul",
+                "Record wheat harvest strains regional grain freight network",
+                "Cyclone Zelda forms off Kimberley coast as warnings issued",
+                "Opal miners strike gem worth millions near Coober Pedy",
+            ];
+            foreach (var h in headlines)
+                foreach (var source in new[] { "afr", "7news", "sbs-news" })
+                    Add(source, h, now.AddHours(-2));
+            Add("abc-top", "Zanzibar spice trade revival draws Australian buyers", now.AddDays(-4));
+            await db.SaveChangesAsync();
+            Services.GetRequiredService<StoryService>().Invalidate();
+            _seeded = true;
+        }
+        finally { _seedLock.Release(); }
+    }
 
     /// <summary>Changes an account directly, as a webhook or the admin would.</summary>
     public async Task UpdateUserAsync(string email, Action<AppUser> change)
@@ -85,79 +132,129 @@ public class PaywallTests : IClassFixture<PaywallApp>
         return client;
     }
 
-    [Theory]
-    [InlineData("/")]
-    [InlineData("/sources")]
-    [InlineData("/story/1")]
-    [InlineData("/status")]
-    public async Task Signed_out_visitors_are_sent_to_the_welcome_page(string url)
+    private async Task<HttpClient> SubscriberAsync(string email)
     {
-        var res = await _app.Browser().GetAsync(url);
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.StartsWith("/welcome", res.Headers.Location!.PathAndQuery);
-    }
-
-    [Theory]
-    [InlineData("/welcome")]
-    [InlineData("/about")]
-    [InlineData("/pricing")]
-    [InlineData("/account/register")]
-    [InlineData("/account/signin")]
-    [InlineData("/css/site.css")]
-    public async Task Intro_pages_are_open_to_everyone(string url)
-    {
-        var res = await _app.Browser().GetAsync(url);
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-    }
-
-    [Fact]
-    public async Task A_new_account_without_a_subscription_is_sent_to_pricing()
-    {
-        var client = await RegisterAsync(_app, "nosub@reader.test");
-        var res = await client.GetAsync("/");
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.StartsWith("/pricing", res.Headers.Location!.PathAndQuery);
-    }
-
-    [Fact]
-    public async Task Access_stops_as_soon_as_the_subscription_ends_even_while_signed_in()
-    {
-        const string email = "sub@reader.test";
         var client = await RegisterAsync(_app, email);
         await _app.UpdateUserAsync(email, u =>
         {
             u.SubscriptionStatus = SubscriptionStatus.Active;
             u.PaidUntilUtc = DateTime.UtcNow.AddDays(10);
         });
+        return client;
+    }
+
+    private const string OwnerFilterLocked = "Filtering by owner is for subscribers";
+
+    [Fact]
+    public async Task First_time_visitors_see_the_welcome_page_once()
+    {
+        var client = _app.Browser(welcomed: false);
+        var first = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Equal("/welcome", first.Headers.Location!.OriginalString);
+        await client.GetAsync("/welcome");
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/sources")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/?view=latest&category=sport")]
+    [InlineData("/sources")]
+    [InlineData("/owners/nine")]
+    [InlineData("/gaps")]
+    [InlineData("/gaps/abc")]
+    [InlineData("/welcome")]
+    [InlineData("/about")]
+    [InlineData("/pricing")]
+    [InlineData("/account/register")]
+    [InlineData("/account/signin")]
+    [InlineData("/css/site.css")]
+    public async Task The_news_is_free_without_an_account(string url)
+    {
+        var res = await _app.Browser().GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_a_subscription_the_owner_filter_isnt_applied()
+    {
+        var html = await _app.Browser().GetStringAsync("/?owner=nine");
+        Assert.Contains(OwnerFilterLocked, html);
+
+        var member = await RegisterAsync(_app, "nofilter@reader.test");
+        Assert.Contains(OwnerFilterLocked, await member.GetStringAsync("/?owner=nine"));
+    }
+
+    [Fact]
+    public async Task Subscribers_can_filter_by_owner()
+    {
+        var client = await SubscriberAsync("filter@reader.test");
+        var html = await client.GetStringAsync("/?owner=nine");
+        Assert.DoesNotContain(OwnerFilterLocked, html);
+    }
+
+    [Fact]
+    public async Task Coverage_gaps_show_a_preview_free_and_everything_to_subscribers()
+    {
+        await _app.SeedNewsAsync();
+        static int Cards(string html) => Regex.Matches(html, "class=\"story-title\"").Count;
+
+        var free = await _app.Browser().GetStringAsync("/gaps/abc");
+        Assert.Equal(GapsPreview, Cards(free));
+        Assert.Contains("2 more gaps for subscribers", free);
+
+        var subscriber = await SubscriberAsync("gaps@reader.test");
+        var full = await subscriber.GetStringAsync("/gaps/abc");
+        Assert.Equal(5, Cards(full));
+        Assert.DoesNotContain("more gaps for subscribers", full);
+    }
+
+    private const int GapsPreview = NewsAccumulator.Web.Controllers.GapsController.FreePreview;
+
+    [Fact]
+    public async Task Search_shows_older_headlines_to_subscribers_and_counts_them_for_everyone_else()
+    {
+        await _app.SeedNewsAsync();
+        var free = await _app.Browser().GetStringAsync("/?q=zanzibar");
+        Assert.Contains("1 more from the last 14 days", free);
+        Assert.DoesNotContain("spice trade", free);
+
+        var subscriber = await SubscriberAsync("search@reader.test");
+        var full = await subscriber.GetStringAsync("/?q=zanzibar");
+        Assert.Contains("<mark>Zanzibar</mark> spice trade revival", full);
+    }
+
+    [Fact]
+    public async Task Subscriber_features_stop_as_soon_as_the_subscription_ends()
+    {
+        const string email = "ends@reader.test";
+        var client = await SubscriberAsync(email);
+        Assert.DoesNotContain(OwnerFilterLocked, await client.GetStringAsync("/?owner=nine"));
 
         await _app.UpdateUserAsync(email, u =>
         {
             u.CancelAtPeriodEnd = true;
             u.PaidUntilUtc = DateTime.UtcNow.AddMinutes(-1);
         });
-        var res = await client.GetAsync("/");
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.StartsWith("/pricing", res.Headers.Location!.PathAndQuery);
+        Assert.Contains(OwnerFilterLocked, await client.GetStringAsync("/?owner=nine"));
     }
 
     [Fact]
-    public async Task The_administrator_reads_everything_and_manages_accounts()
+    public async Task The_administrator_gets_subscriber_features_and_the_admin_pages()
     {
         var admin = await SignInAsync(_app, PaywallApp.AdminEmail, PaywallApp.AdminPassword);
-        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/")).StatusCode);
+        Assert.DoesNotContain(OwnerFilterLocked, await admin.GetStringAsync("/?owner=nine"));
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/admin")).StatusCode);
     }
 
     [Fact]
     public async Task Readers_cant_open_the_admin_pages()
     {
-        const string email = "reader-admin-check@reader.test";
-        var client = await RegisterAsync(_app, email);
-        await _app.UpdateUserAsync(email, u => u.CompUntilUtc = DateTime.UtcNow.AddDays(5));
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
+        var client = await SubscriberAsync("reader-admin-check@reader.test");
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/admin")).StatusCode);
+        var anonymous = await _app.Browser().GetAsync("/admin");
+        Assert.Equal(HttpStatusCode.Redirect, anonymous.StatusCode);
+        Assert.StartsWith("/account/signin", anonymous.Headers.Location!.PathAndQuery);
     }
 
     [Fact]
@@ -171,7 +268,7 @@ public class PaywallTests : IClassFixture<PaywallApp>
         var admin = await SignInAsync(_app, PaywallApp.AdminEmail, PaywallApp.AdminPassword);
         var res = await PostFormAsync(admin, "/admin", $"/admin/users/{id}/free", new() { ["days"] = "7" });
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await reader.GetAsync("/")).StatusCode);
+        Assert.DoesNotContain(OwnerFilterLocked, await reader.GetStringAsync("/?owner=nine"));
     }
 
     [Fact]

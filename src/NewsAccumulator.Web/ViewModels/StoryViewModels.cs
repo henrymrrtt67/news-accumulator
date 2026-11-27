@@ -58,6 +58,18 @@ public sealed class StoryListViewModel
     /// <summary>The chosen owners as the ?owner= value ("nine,acm"); null when none are chosen.</summary>
     public string? OwnerParam => OwnerFilters.Count == 0 ? null : string.Join(",", OwnerFilters.Select(o => o.Key));
 
+    /// <summary>Subscriber (or admin): gets the owner filter and 14-day search.</summary>
+    public bool IsSubscriber { get; init; }
+
+    /// <summary>Owners a non-subscriber tried to filter by. The filter isn't applied; the page says it's for subscribers.</summary>
+    public IReadOnlyList<OwnerGroup> LockedOwners { get; init; } = [];
+
+    /// <summary>Older matching headlines (past the story window, up to 14 days). Empty for non-subscribers.</summary>
+    public IReadOnlyList<ArchivedArticle> ArchiveMatches { get; init; } = [];
+
+    /// <summary>How many older headlines match, shown to non-subscribers as what they'd get.</summary>
+    public int ArchiveMatchCount { get; init; }
+
     /// <summary>The ?owner= value after adding or removing one owner (for the legend chips).</summary>
     public string? OwnerParamToggling(string key)
     {

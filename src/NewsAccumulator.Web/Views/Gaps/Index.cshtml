@@ -1,0 +1,34 @@
+@model NewsAccumulator.Web.Controllers.GapsController.GapsIndexPage
+@{
+    ViewData["Title"] = "Coverage gaps";
+}
+
+<section class="gaps">
+    <h1>Coverage gaps</h1>
+    <p class="welcome-lede">
+        The widely covered stories each owner didn't run. @Model.WidelyCovered stories in the last @Model.WindowHours hours
+        were carried by @NewsAccumulator.Web.Controllers.GapsController.MinOwners or more ownership groups; here's how
+        many of them each owner missed.
+    </p>
+    <p class="muted small">
+        A gap means none of the owner's outlets that we read ran the story. It can also mean their headline was worded
+        differently enough that we didn't group it. Updated @Display.Ago(Model.BuiltUtc).
+    </p>
+
+    <ul class="gaps-list">
+        @foreach (var g in Model.Owners)
+        {
+            <li style="--c:@g.Owner.Colour">
+                <a class="gaps-owner" asp-action="Owner" asp-route-key="@g.Owner.Key">
+                    <span class="profile-dot" aria-hidden="true"></span>
+                    <strong>@g.Owner.Name</strong>
+                    <span class="gaps-count">@Display.Plural(g.Count, "gap")</span>
+                </a>
+                @if (g.Top is { } top)
+                {
+                    <p class="muted small">Most widely covered they missed: “@top.Lead.Title” (@top.CoveredBy.Count owners)</p>
+                }
+            </li>
+        }
+    </ul>
+</section>

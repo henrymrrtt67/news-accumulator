@@ -6,12 +6,18 @@
 <section class="pricing">
     <h1>Subscribe to Bullpen</h1>
     <p class="welcome-lede">
-        Every Australian news story grouped across outlets and tagged by who owns them. Renews automatically;
-        cancel any time from your account and keep reading until the end of the period you've paid for.
+        Bullpen's news is free for everyone. Subscribing adds our analysis of who covers what, and keeps the site
+        running without ads.
     </p>
+    <ul class="pricing-features">
+        <li><strong>Coverage-gap reports.</strong> Every widely covered story each owner didn't run, not just the top three.</li>
+        <li><strong>Filter by owner.</strong> Show only the stories one or more owners covered, or the ones only they covered.</li>
+        <li><strong>Search back 14 days.</strong> Free search covers the last 48 hours.</li>
+    </ul>
+    <p class="muted small">Renews automatically. Cancel any time from your account and keep your features until the end of the period you've paid for.</p>
 
     @if (TempData["Error"] is string error) { <p class="notice bad">@error</p> }
-    @if (Model.Lapsed) { <p class="notice">Your subscription has ended. Choose a plan to keep reading.</p> }
+    @if (Model.Lapsed) { <p class="notice">Your subscription has ended. Choose a plan to get the subscriber features back.</p> }
     @if (Model.HasAccess)
     {
         <p class="notice ok">

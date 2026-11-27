@@ -31,6 +31,7 @@
             <nav class="nav" aria-label="Main">
                 <a asp-controller="Home" asp-action="Index">Stories</a>
                 <a asp-controller="Sources" asp-action="Index">Who owns what</a>
+                <a asp-controller="Gaps" asp-action="Index">Coverage gaps</a>
                 <a asp-controller="Home" asp-action="About">About</a>
                 @if (User.Identity?.IsAuthenticated == true)
                 {

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -9,8 +8,7 @@ using NewsAccumulator.Web.ViewModels;
 
 namespace NewsAccumulator.Web.Controllers;
 
-/// <summary>Who owns what, how much each group published, and feed health. Subscribers only.</summary>
-[Authorize(Policy = SubscriptionAccess.SubscriberPolicy)]
+/// <summary>Who owns what, how much each group published, and feed health. Free for everyone.</summary>
 public class SourcesController(NewsDbContext db, StoryService stories, IOptions<SourceCatalog> catalog, OwnershipStore ownership) : Controller
 {
     [HttpGet("sources")]
