@@ -1,0 +1,38 @@
+# Bullpen on one server: the app, plus Caddy in front for HTTPS (free Let's Encrypt certificates, renewed
+# automatically). See docs/deploy-oracle.md. Run from this folder:  docker compose up -d --build
+name: bullpen
+
+services:
+  app:
+    build: ..                      # the repo's Dockerfile
+    restart: unless-stopped
+    environment:
+      ForwardedHeaders__Enabled: "true"   # trust Caddy's X-Forwarded-* headers (port 8080 isn't published)
+      Admin__Email: ${ADMIN_EMAIL:-}
+      Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD:-}
+      Subscriptions__StripeSecretKey: ${STRIPE_SECRET_KEY:-}
+      Subscriptions__StripeWebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - news-db:/app/db            # news.db, accounts.db, sign-in keys, ownership checks
+    expose:
+      - "8080"                     # reachable by Caddy only, not from the internet
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data           # certificates
+      - caddy-config:/config
+
+volumes:
+  news-db:
+  caddy-data:
+  caddy-config:

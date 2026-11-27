@@ -39,6 +39,10 @@ docker run -d -p 8080:8080 -v news-db:/app/db --name news-accumulator `
 
 Without the Stripe variables the site runs, and readers can register, but can't subscribe yet.
 
+**Hosting**: [docs/deploy-oracle.md](docs/deploy-oracle.md) sets it up for free on an Oracle Cloud Always Free server,
+with Caddy in front for HTTPS (`deploy/docker-compose.yml`). Behind a reverse proxy, set `ForwardedHeaders__Enabled=true`
+so the app sees the visitor's https.
+
 ## Subscriptions
 
 Freemium. The news is free for everyone, with no account: the front page, stories, 48-hour search, Who owns what,

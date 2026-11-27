@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -162,6 +163,18 @@ if (subscriptionErrors.Count > 0)
     throw new InvalidOperationException("Subscription settings have problems:\n  " + string.Join("\n  ", subscriptionErrors));
 if (!app.Services.GetRequiredService<IOptions<SubscriptionOptions>>().Value.PaymentsConfigured)
     app.Logger.LogWarning("Payments aren't set up (Subscriptions__StripeSecretKey is empty): readers can register but not subscribe.");
+
+// Behind a reverse proxy (Caddy in deploy/docker-compose.yml) the app sees plain HTTP from the proxy. With
+// ForwardedHeaders:Enabled, it takes the visitor's scheme and address from the proxy's X-Forwarded-* headers, so
+// Stripe return links are https and sign-in cookies are marked secure. Only turn it on when the app's port is
+// reachable through the proxy alone (in the compose file it isn't published), since any client could send them.
+if (app.Configuration.GetValue<bool>("ForwardedHeaders:Enabled"))
+{
+    var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+    forwarded.KnownIPNetworks.Clear();
+    forwarded.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwarded);
+}
 
 if (!app.Environment.IsDevelopment())
 {

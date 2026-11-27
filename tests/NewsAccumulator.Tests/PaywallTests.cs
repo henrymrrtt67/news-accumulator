@@ -280,6 +280,23 @@ public class PaywallTests : IClassFixture<PaywallApp>
         Assert.Equal("https://checkout.stripe.test/fortnight", res.Headers.Location!.ToString());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Behind_the_https_proxy_sign_in_cookies_are_secure(bool forwardedHttps)
+    {
+        // Caddy terminates TLS and forwards plain HTTP with X-Forwarded-Proto: https (deploy/docker-compose.yml).
+        // The app must then treat the request as https: secure cookies, and https links sent to Stripe.
+        using var proxied = _app.WithWebHostBuilder(b => b.UseSetting("ForwardedHeaders:Enabled", "true"));
+        var client = proxied.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        if (forwardedHttps) client.DefaultRequestHeaders.Add("X-Forwarded-Proto", "https");
+        var res = await PostFormAsync(client, "/account/register", "/account/register",
+            new() { ["Email"] = $"proxied-{forwardedHttps}@reader.test", ["Password"] = "a-long-password" });
+
+        var authCookie = res.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("bullpen.auth="));
+        Assert.Equal(forwardedHttps, authCookie.Contains("secure", StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public async Task Forms_without_the_anti_forgery_token_are_refused()
     {

@@ -28,8 +28,14 @@ public sealed class FakeGateway : IPaymentGateway
         return Task.FromResult(Subscriptions.GetValueOrDefault(subscriptionId));
     }
 
-    public Task<string> CreateCheckoutAsync(AppUser user, SubscriptionPlan plan, string successUrl, string cancelUrl, CancellationToken ct) =>
-        Task.FromResult($"https://checkout.stripe.test/{plan.Key}");
+    /// <summary>Where the last checkout would have sent the reader back to after paying.</summary>
+    public string? LastSuccessUrl { get; private set; }
+
+    public Task<string> CreateCheckoutAsync(AppUser user, SubscriptionPlan plan, string successUrl, string cancelUrl, CancellationToken ct)
+    {
+        LastSuccessUrl = successUrl;
+        return Task.FromResult($"https://checkout.stripe.test/{plan.Key}");
+    }
 
     public Task<string> CreatePortalAsync(string customerId, string returnUrl, CancellationToken ct) =>
         Task.FromResult("https://billing.stripe.test/portal");
