@@ -1,0 +1,2 @@
+# Site files here are specific to the server, so they stay out of git.
+*.caddy
