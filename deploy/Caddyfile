@@ -2,5 +2,10 @@
 # the app (adding the X-Forwarded-Proto/For headers the app reads).
 {$SITE_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy app:8080
+	reverse_proxy app:8080 {
+		# While the app restarts (a deploy, a crash), hold requests and retry for up to 30 seconds instead of
+		# answering 502 straight away.
+		lb_try_duration 30s
+		lb_try_interval 250ms
+	}
 }

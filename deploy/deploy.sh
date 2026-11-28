@@ -41,6 +41,13 @@ if ! docker compose build app; then   # the site stays up while this builds
 fi
 docker compose up -d
 
+# Caddy sees the Caddyfile through a bind mount that keeps pointing at the old file after git replaces it, so restart
+# Caddy whenever what it sees differs from the checkout (a restart re-mounts the new file).
+if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - Caddyfile; then
+  echo "Caddyfile changed; restarting Caddy."
+  docker compose restart caddy
+fi
+
 healthy() {
   # Ask the app directly from the Caddy container (the app's port isn't published).
   for _ in $(seq 1 30); do
