@@ -10,6 +10,7 @@ services:
       ForwardedHeaders__Enabled: "true"   # trust Caddy's X-Forwarded-* headers (port 8080 isn't published)
       Admin__Email: ${ADMIN_EMAIL:-}
       Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD:-}
+      Subscriptions__Open: ${SUBSCRIPTIONS_OPEN:-false}   # false: subscriber features free, plans hidden
       Subscriptions__StripeSecretKey: ${STRIPE_SECRET_KEY:-}
       Subscriptions__StripeWebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
     volumes:

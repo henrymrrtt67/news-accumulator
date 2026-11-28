@@ -61,7 +61,8 @@ public class AccountController(
         }
         log.LogInformation("New account {User}", user.Id);
         await signIn.SignInAsync(user, isPersistent: true);
-        // New readers choose a plan next, then go where they were headed.
+        // New readers choose a plan next, then go where they were headed. Until subscriptions open, straight there.
+        if (!options.Value.Open) return LocalRedirect(Local(form.ReturnUrl) ?? "/");
         return RedirectToAction(nameof(SubscribeController.Pricing), "Subscribe", new { returnUrl = form.ReturnUrl });
     }
 

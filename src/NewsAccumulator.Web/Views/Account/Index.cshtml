@@ -46,7 +46,9 @@
                 <p>Your subscription ended on @Display.LocalDate(u.PaidUntilUtc).</p>
                 break;
             default:
-                <p>@(Model.IsAdmin ? "As an administrator you can read everything without a subscription." : "You don't have a subscription yet.")</p>
+                <p>@(Model.IsAdmin ? "As an administrator you can read everything without a subscription."
+                     : SubscriptionSettings.Value.Open ? "You don't have a subscription yet."
+                     : "Every feature is free for now. Subscriptions aren't open yet.")</p>
                 break;
         }
         @if (u.CompUntilUtc > DateTime.UtcNow)
@@ -62,7 +64,8 @@
                     <button class="button" type="submit">Manage, change plan or cancel</button>
                 </form>
             }
-            @if (!Model.IsAdmin && u.SubscriptionStatus is not (SubscriptionStatus.Active or SubscriptionStatus.PastDue))
+            @if (SubscriptionSettings.Value.Open && !Model.IsAdmin
+                 && u.SubscriptionStatus is not (SubscriptionStatus.Active or SubscriptionStatus.PastDue))
             {
                 <a class="button primary" asp-controller="Subscribe" asp-action="Pricing">Choose a plan</a>
             }

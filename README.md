@@ -59,6 +59,10 @@ Bullpen's own analysis, which keeps the paid part clear of the publishers' feed 
 Subscriber features are checked through `PremiumAccess`, which uses the same rule as everywhere else
 (`SubscriptionAccess.HasAccess`).
 
+**Not on sale yet:** while `Subscriptions:Open` is `false` (the default; `SUBSCRIPTIONS_OPEN` in `deploy/.env`), the
+subscriber features are free for everyone, no page shows a plan, price or "Subscribe" link, `/pricing` says
+subscriptions aren't open, and checkout is refused even with Stripe keys set. Set it to `true` to start selling.
+
 | Plan | Price (AUD) | Renews |
 |---|---|---|
 | 2 weeks (`fortnight`) | $2 | every 2 weeks |

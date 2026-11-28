@@ -28,6 +28,7 @@ public sealed class PaywallApp : WebApplicationFactory<Program>
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:InitialPassword", AdminPassword);
         builder.UseSetting("Subscriptions:StripeWebhookSecret", "whsec_test");
+        builder.UseSetting("Subscriptions:Open", "true");    // ClosedSubscriptionTests covers false
         builder.ConfigureServices(s => s.Replace(ServiceDescriptor.Singleton<IPaymentGateway>(Stripe)));
     }
 

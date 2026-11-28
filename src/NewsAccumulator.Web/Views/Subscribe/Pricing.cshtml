@@ -3,6 +3,21 @@
     ViewData["Title"] = "Subscribe";
 }
 
+@if (!SubscriptionSettings.Value.Open)
+{
+    @* Not on sale yet: no plans or prices, and the subscriber features are free for everyone. *@
+    <section class="pricing">
+        <h1>Subscriptions aren't open yet</h1>
+        <p class="welcome-lede">
+            Every feature is free for now, including coverage-gap reports, the owner filter and search back 14 days.
+        </p>
+        <div class="welcome-actions">
+            <a class="button primary" asp-controller="Home" asp-action="Index">Read today's news →</a>
+        </div>
+    </section>
+    return;
+}
+
 <section class="pricing">
     <h1>Subscribe to Bullpen</h1>
     <p class="welcome-lede">

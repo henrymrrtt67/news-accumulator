@@ -30,7 +30,8 @@ public class SubscribeController(
         var hasAccess = user is not null && SubscriptionAccess.HasAccess(user, isAdmin, clock.GetUtcNow().UtcDateTime, options.Value);
         var lapsed = user is not null && !hasAccess && user.SubscriptionStatus is SubscriptionStatus.Expired
             or SubscriptionStatus.Cancelled or SubscriptionStatus.PastDue;
-        return View(new PricingPage(options.Value.Plans, user is not null, hasAccess, lapsed, payments.Configured,
+        return View(new PricingPage(options.Value.Plans, user is not null, hasAccess, lapsed,
+            options.Value.Open && payments.Configured,
             Url.IsLocalUrl(returnUrl) ? returnUrl : null));
     }
 
@@ -46,7 +47,7 @@ public class SubscribeController(
         if (SubscriptionAccess.SubscriptionCurrent(user, clock.GetUtcNow().UtcDateTime, options.Value))
             return RedirectToAction(nameof(AccountController.Index), "Account");
 
-        if (!payments.Configured)
+        if (!options.Value.Open || !payments.Configured)
         {
             TempData["Error"] = "Subscriptions aren't open yet. Please try again soon.";
             return RedirectToAction(nameof(Pricing));

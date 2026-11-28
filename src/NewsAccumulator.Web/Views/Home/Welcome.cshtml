@@ -20,7 +20,7 @@
     <div class="welcome-actions">
         <a class="button primary" asp-action="Index">Read today's news →</a>
         <a class="button" asp-controller="Sources" asp-action="Index">Who owns what</a>
-        @if (!signedIn)
+        @if (!signedIn && SubscriptionSettings.Value.Open)
         {
             <a class="button" asp-controller="Subscribe" asp-action="Pricing">Subscribe from $2</a>
         }
@@ -137,7 +137,14 @@
 <section class="welcome-section">
     <h2>Free, no ads, no tracking</h2>
     <ul class="welcome-privacy">
-        <li>Free to read, with no ads. Subscriptions from $2 add coverage-gap reports, owner filters and 14-day search; cancel any time.</li>
+        @if (SubscriptionSettings.Value.Open)
+        {
+            <li>Free to read, with no ads. Subscriptions from $2 add coverage-gap reports, owner filters and 14-day search; cancel any time.</li>
+        }
+        else
+        {
+            <li>Free to read, with no ads, including coverage-gap reports, owner filters and 14-day search.</li>
+        }
         <li>Your account holds only your email and subscription. Payments are handled by Stripe; your card details never reach us.</li>
         <li>Your location, if you share it, is rounded to about 10 km and kept only in a cookie on your device.</li>
         <li>We show headlines and short excerpts from the publishers' own feeds, and link to the original. All reporting belongs to them.</li>

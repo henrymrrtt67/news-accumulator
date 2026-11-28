@@ -44,7 +44,10 @@
                 else
                 {
                     <a asp-controller="Account" asp-action="SignIn">Sign in</a>
-                    <a class="nav-cta" asp-controller="Subscribe" asp-action="Pricing">Subscribe</a>
+                    @if (SubscriptionSettings.Value.Open)
+                    {
+                        <a class="nav-cta" asp-controller="Subscribe" asp-action="Pricing">Subscribe</a>
+                    }
                 }
             </nav>
         </div>

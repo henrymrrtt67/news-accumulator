@@ -3,6 +3,12 @@ namespace NewsAccumulator.Web.Services;
 /// <summary>The "Subscriptions" configuration section: plans, Stripe keys and grace periods.</summary>
 public sealed class SubscriptionOptions
 {
+    /// <summary>
+    /// Whether subscriptions are on sale. While false (the default), the subscriber features are free for everyone,
+    /// and every plan, price and "Subscribe" prompt is hidden and checkout is refused, even if Stripe keys are set.
+    /// </summary>
+    public bool Open { get; set; }
+
     /// <summary>Stripe secret key (sk_test_… or sk_live_…). Set by environment variable only, never in a file.</summary>
     public string? StripeSecretKey { get; set; }
 
