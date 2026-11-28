@@ -172,14 +172,58 @@ crontab -e
 15 3 * * * bash $HOME/news-accumulator/deploy/backup.sh >> $HOME/bullpen-backup.log 2>&1
 ```
 
-Backups go to `~/bullpen-backups` (the last 14 kept). The app stops for a few seconds during each one. They're on the
-same server, so copy them somewhere else now and then, e.g. from your PC:
+Backups go to `~/bullpen-backups` (the last 14 kept). The app stops for a few seconds during each one. The accounts
+database is what matters: the news refills itself from the feeds.
 
-```powershell
-scp -i $HOME\.ssh\oracle_bullpen "ubuntu@<public IP>:bullpen-backups/*" C:\Users\henry\Documents\bullpen-backups\
+### Off-site copies (Oracle Object Storage)
+
+Backups on the server are lost with the server, so `backup.sh` also copies each one to a private Object Storage bucket
+(free up to 20 GB). The server signs in as itself (an *instance principal*), so no keys are stored on it, and it's
+only allowed to **add** backups: it can't delete or overwrite them, so a compromised server can't wipe them. The
+bucket deletes copies after 30 days.
+
+In the Oracle console:
+
+1. **The bucket**: Storage → Object Storage → Buckets → **Create bucket**. Name it `bullpen-backups`, leave it
+   **Private** with the default Standard tier. On the bucket's page note the **Namespace**.
+2. **Delete old copies**: in the bucket, **Lifecycle policy rules → Create rule**: delete objects older than 30 days.
+3. **Name the server**: Compute → Instances → your instance → copy its **OCID**. Then Identity & Security →
+   Domains → Default → **Dynamic groups → Create dynamic group**, named `bullpen-server`, with the rule
+   `instance.id = '<the instance OCID>'`.
+4. **The permissions**: Identity & Security → **Policies** → in the root compartment → **Create policy**, named
+   `bullpen-backups`, with the manual editor:
+
+   ```text
+   Allow dynamic-group bullpen-server to manage objects in tenancy where all {target.bucket.name='bullpen-backups', any {request.permission='OBJECT_CREATE', request.permission='OBJECT_INSPECT'}}
+   Allow service objectstorage-ap-sydney-1 to manage object-family in tenancy
+   ```
+
+   The second line lets the lifecycle rule delete old copies; use `objectstorage-ap-melbourne-1` if your home region
+   is Melbourne. If Oracle rejects `dynamic-group bullpen-server`, write `dynamic-group 'Default'/'bullpen-server'`.
+5. **The compartment OCID**: Identity & Security → Compartments → the compartment holding the bucket (usually the
+   root, named after your tenancy) → copy its OCID.
+
+Then add to `deploy/.env` on the server (none of these are secrets):
+
+```text
+BACKUP_BUCKET=bullpen-backups
+BACKUP_NAMESPACE=<the namespace from step 1>
+BACKUP_COMPARTMENT=<the compartment OCID from step 5>
+BACKUP_REGION=ap-sydney-1
 ```
 
-The accounts database is what matters: the news refills itself from the feeds.
+Test it (permissions can take a few minutes to apply after creating them):
+
+```bash
+bash ~/news-accumulator/deploy/backup.sh
+```
+
+It should end "Copied off-site to bullpen-backups/bullpen-<date>.tar.gz", and the file shows in the bucket. Check the
+nightly runs worked now and then: `tail ~/bullpen-backup.log`.
+
+These copies are still in your Oracle account. For a copy outside it, download one from the bucket (or from the
+server: `scp -i $HOME\.ssh\oracle_bullpen "opc@<public IP>:bullpen-backups/*" C:\Users\henry\Documents\bullpen-backups\`)
+every so often.
 
 **Restore** a backup:
 
@@ -190,6 +234,9 @@ docker run --rm -v bullpen_news-db:/data -v ~/bullpen-backups:/backup alpine \
   sh -c "rm -rf /data/* && tar xzf /backup/bullpen-<date>.tar.gz -C /data"
 docker compose start app
 ```
+
+To restore an off-site copy, download it from the bucket (the object's **⋮ → Download**), copy it to
+`~/bullpen-backups` on the server with `scp`, and restore it as above.
 
 ## 10. Updating
 
