@@ -9,6 +9,10 @@ BACKUPS="${BACKUP_DIR:-$HOME/bullpen-backups}"
 mkdir -p "$BACKUPS"
 stamp="$(date +%Y-%m-%d-%H%M)"
 
+# Wait for any deploy in progress (deploy.sh takes the same lock).
+exec 9>/tmp/bullpen-deploy.lock
+flock 9
+
 docker compose stop app
 trap 'docker compose start app' EXIT
 docker run --rm -v bullpen_news-db:/data:ro -v "$BACKUPS":/backup:z alpine \

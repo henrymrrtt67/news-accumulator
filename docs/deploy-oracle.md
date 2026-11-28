@@ -193,13 +193,70 @@ docker compose start app
 
 ## 10. Updating
 
-After pushing changes to GitHub:
+Once the automatic deploys below are set up, pushing to `main` is all it takes. By hand, on the server:
 
 ```bash
-cd ~/news-accumulator && git pull && cd deploy && docker compose up -d --build && docker image prune -f
+bash ~/news-accumulator/deploy/deploy.sh "$(git -C ~/news-accumulator ls-remote origin main | cut -f1)"
 ```
 
 Sign-ins and accounts survive updates (they're in the `bullpen_news-db` volume).
+
+## 11. Automatic deploys (GitHub Actions)
+
+[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs the tests on every push and pull request. When
+a push to `main` passes, it connects to the server over SSH and runs [`deploy/deploy.sh`](../deploy/deploy.sh) for
+that commit. The script fast-forwards the checkout, rebuilds the app while the old one keeps serving, and checks the
+new one answers. If it doesn't answer within 90 seconds, the script puts the previous build back and the workflow
+fails. Pushes that only touch Markdown, `docs/` or `scripts/` don't deploy.
+
+The SSH key GitHub uses can only run that script: the server's `authorized_keys` forces the command, so a leaked
+key can deploy a commit from `main` and do nothing else.
+
+**1. Make the key** on your PC (PowerShell, no passphrase):
+
+```powershell
+ssh-keygen -t ed25519 -f $HOME\.ssh\bullpen_actions -N '""' -C github-actions-deploy
+Get-Content $HOME\.ssh\bullpen_actions.pub
+```
+
+**2. Allow it on the server, for deploys only.** Add one line to `~/.ssh/authorized_keys`, replacing the key
+part with the `.pub` contents (and `/home/ubuntu` with `/home/opc` on Oracle Linux):
+
+```text
+restrict,command="bash /home/ubuntu/news-accumulator/deploy/deploy.sh" ssh-ed25519 AAAA... github-actions-deploy
+```
+
+Then print the server's host key line for GitHub, so the workflow knows it's talking to your server:
+
+```bash
+echo "<public IP or domain> $(cat /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f1,2)"
+```
+
+Use whichever address you'll put in `DEPLOY_HOST`. If the domain is behind a proxy such as Cloudflare, use the IP.
+
+**3. Add the secrets** on GitHub: repository → **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | The server's public IP (or domain) |
+| `DEPLOY_USER` | `ubuntu` (or `opc`). Optional: defaults to `ubuntu` |
+| `DEPLOY_SSH_KEY` | The whole contents of `bullpen_actions` (the private key, not `.pub`) |
+| `DEPLOY_KNOWN_HOSTS` | The line printed in step 2 |
+
+Optionally add a **variable** (Variables tab) `SITE_URL` = `https://<your domain>`: the workflow then checks the
+public site loads after each deploy.
+
+Once the secret is saved, delete the private key from your PC: `Remove-Item $HOME\.ssh\bullpen_actions`.
+
+**4. Try it**: Actions → **Test and deploy** → **Run workflow** on `main`. The deploy step's log shows the build and
+"Deployed <commit>".
+
+Deploys run in the `production` environment, which shows the deploy history on the repository's front page. To
+approve each deploy before it runs, add yourself as a required reviewer under **Settings → Environments →
+production**.
+
+Rolling back a bad change: `git revert` it and push. For an emergency rollback without a push, run `deploy.sh` by
+hand on the server (step 10) with an earlier commit after `git -C ~/news-accumulator reset --keep <commit>`.
 
 ## Troubleshooting
 
