@@ -9,3 +9,7 @@
 		lb_try_interval 250ms
 	}
 }
+
+# Other sites on this server (for example the portfolio API), one file each in deploy/sites/. The files are
+# server-specific and not committed; with none present, only Bullpen is served.
+import sites/*.caddy

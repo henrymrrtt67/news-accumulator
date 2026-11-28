@@ -30,6 +30,7 @@ services:
       SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,z   # ",z": lets the container read it under SELinux (Oracle Linux)
+      - ./sites:/etc/caddy/sites:ro,z     # extra sites imported by the Caddyfile (e.g. the portfolio API)
       - caddy-data:/data           # certificates
       - caddy-config:/config
 
