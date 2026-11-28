@@ -91,6 +91,31 @@ Connect again (so the `docker` group applies) and check with `docker run --rm he
 Ubuntu installs security updates automatically (unattended-upgrades). Reboot occasionally with `sudo reboot`; the
 containers start again by themselves.
 
+### If the server runs Oracle Linux instead (log in as `opc`)
+
+Oracle's default image is Oracle Linux. It works the same; these replace steps 3 (server firewall) and 5:
+
+```bash
+# Server firewall
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --permanent --add-port=443/udp
+sudo firewall-cmd --reload
+
+# Docker (Oracle Linux ships Podman, which clashes with Docker)
+sudo dnf remove -y podman buildah runc 2>/dev/null || true
+sudo dnf install -y dnf-plugins-core git
+sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker opc
+exit
+```
+
+Connect again and check with `docker run --rm hello-world`. Security updates: `sudo dnf install -y dnf-automatic`
+then `sudo systemctl enable --now dnf-automatic-install.timer`. Everywhere below, read `/home/opc` for
+`/home/ubuntu`. The compose file and backup script already carry the SELinux labels (`:z`) Oracle Linux needs.
+
 ## 6. Get the code (private repository)
 
 The repository is private, so give the server a read-only **deploy key**:
@@ -144,7 +169,7 @@ Nightly at 3:15 am server time:
 ```bash
 crontab -e
 # add this line:
-15 3 * * * bash /home/ubuntu/news-accumulator/deploy/backup.sh >> /home/ubuntu/bullpen-backup.log 2>&1
+15 3 * * * bash $HOME/news-accumulator/deploy/backup.sh >> $HOME/bullpen-backup.log 2>&1
 ```
 
 Backups go to `~/bullpen-backups` (the last 14 kept). The app stops for a few seconds during each one. They're on the
